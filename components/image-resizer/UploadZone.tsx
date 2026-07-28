@@ -1,0 +1,1 @@
+export { UploadZone as default } from "@/components/shared/image";

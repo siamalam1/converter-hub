@@ -1,0 +1,14 @@
+import CategoryPage from "@/components/CategoryPage";
+import { textTools } from "@/data/text-tools";
+
+export default function TextToolsPage() {
+  return (
+    <CategoryPage
+      badge="📝 Text Tools"
+      title="Useful Text Tools"
+      description="A collection of useful online tools for text editing, formatting and productivity."
+      currentPage="Text Tools"
+      tools={textTools}
+    />
+  );
+}

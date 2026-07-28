@@ -1,0 +1,1 @@
+export { PreviewCard as default } from "@/components/shared/image";
