@@ -59,12 +59,10 @@ function StatisticItem({
 
 export default function SlugStatistics({
   statistics,
-  disabled = false,
 }: SlugStatisticsProps) {
   return (
     <section
       aria-labelledby="slug-statistics-heading"
-      aria-disabled={disabled}
       className="rounded-3xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6"
     >
       <div>

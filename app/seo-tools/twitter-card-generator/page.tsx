@@ -7,9 +7,11 @@ import Link from "next/link";
 import {
   TwitterCardGenerator,
 } from "@/components/twitter-card-generator";
+import { absoluteSiteUrl } from "@/lib/site-url";
 
-const PAGE_URL =
-  "https://converterhub.example.com/seo-tools/twitter-card-generator/loading.tsx";
+const PAGE_URL = absoluteSiteUrl(
+  "/seo-tools/twitter-card-generator",
+);
 
 const PAGE_TITLE =
   "Free Twitter Card Meta Tag Generator";

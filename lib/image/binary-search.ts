@@ -18,8 +18,19 @@ export async function binarySearchCompression({
   maxQuality = 100,
   maxIterations = 8,
 }: BinarySearchOptions): Promise<Blob> {
-  let bestBlob: Blob | null = null;
-  let bestDifference = Number.MAX_SAFE_INTEGER;
+  if (!Number.isFinite(targetBytes) || targetBytes <= 0) {
+    throw new Error("The target file size must be greater than zero.");
+  }
+
+  if (format === "image/png") {
+    throw new Error(
+      "Target-size compression is not available for lossless PNG output. Choose JPEG or WebP.",
+    );
+  }
+
+  let bestBlobWithinTarget: Blob | null = null;
+  let bestQualityWithinTarget = -1;
+  let smallestBlob: Blob | null = null;
 
   let low = minQuality;
   let high = maxQuality;
@@ -33,13 +44,16 @@ export async function binarySearchCompression({
       quality
     );
 
-    const difference = Math.abs(
-      blob.size - targetBytes
-    );
+    if (!smallestBlob || blob.size < smallestBlob.size) {
+      smallestBlob = blob;
+    }
 
-    if (difference < bestDifference) {
-      bestDifference = difference;
-      bestBlob = blob;
+    if (
+      blob.size <= targetBytes &&
+      quality > bestQualityWithinTarget
+    ) {
+      bestQualityWithinTarget = quality;
+      bestBlobWithinTarget = blob;
     }
 
     if (blob.size > targetBytes) {
@@ -53,9 +67,15 @@ export async function binarySearchCompression({
     }
   }
 
-  if (!bestBlob) {
-    throw new Error("Compression failed.");
+  if (bestBlobWithinTarget) {
+    return bestBlobWithinTarget;
   }
 
-  return bestBlob;
+  if (smallestBlob) {
+    throw new Error(
+      "The requested target size could not be reached without resizing the image. Choose a larger target or another output format.",
+    );
+  }
+
+  throw new Error("Image compression failed.");
 }

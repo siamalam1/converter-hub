@@ -1,11 +1,14 @@
 import {
   DEFAULT_OCR_LANGUAGE,
+  MAX_OCR_IMAGE_DIMENSION,
+  MAX_OCR_IMAGE_PIXELS,
 } from "@/lib/file-extractors/file-extractor-constants";
 
 import {
   createFileMetadata,
   validateFile,
 } from "@/lib/file-extractors/detect-file-type";
+import { readEncodedImageDimensions } from "@/lib/image/read-image-dimensions";
 
 import type {
   FileExtractionError,
@@ -36,6 +39,10 @@ type TesseractWorkerLike = {
 };
 
 type CreateWorkerOptions = {
+  workerPath?: string;
+  corePath?: string;
+  langPath?: string;
+  gzip?: boolean;
   logger?: (
     message: TesseractLoggerMessage,
   ) => void;
@@ -50,6 +57,18 @@ type CreateWorkerFunction = (
 type TesseractModuleLike = {
   createWorker: CreateWorkerFunction;
 };
+
+/*
+ * These same-origin assets are pinned from tesseract.js 7.0.0,
+ * tesseract.js-core 7.0.0, and
+ * @tesseract.js-data/eng 1.0.0 (4.0.0_best_int).
+ */
+const OCR_WORKER_PATH =
+  "/ocr/worker.min.js";
+
+const OCR_CORE_PATH = "/ocr/core";
+
+const OCR_LANGUAGE_PATH = "/ocr/lang";
 
 export class ImageTextExtractionError extends Error {
   readonly code: FileExtractionErrorCode;
@@ -271,6 +290,21 @@ async function validateImageDecode(
         "Choose a valid image containing readable text.",
       );
     }
+
+    if (
+      bitmap.width >
+        MAX_OCR_IMAGE_DIMENSION ||
+      bitmap.height >
+        MAX_OCR_IMAGE_DIMENSION ||
+      bitmap.width * bitmap.height >
+        MAX_OCR_IMAGE_PIXELS
+    ) {
+      throw createImageTextExtractionError(
+        "FILE_TOO_LARGE",
+        "The selected image dimensions are too large for safe OCR processing.",
+        `Use an image up to ${MAX_OCR_IMAGE_DIMENSION.toLocaleString()} pixels per side and ${MAX_OCR_IMAGE_PIXELS.toLocaleString()} total pixels.`,
+      );
+    }
   } catch (error) {
     if (
       error instanceof
@@ -348,6 +382,17 @@ export async function extractImageText(
     preserveLineBreaks = true,
   } = options;
 
+  if (
+    ocrLanguage !==
+    DEFAULT_OCR_LANGUAGE
+  ) {
+    throw createImageTextExtractionError(
+      "UNSUPPORTED_FILE_TYPE",
+      "Only English OCR is currently available.",
+      "Use the eng OCR language or add the matching self-hosted trained-data file before enabling another language.",
+    );
+  }
+
   onProgress?.(
     "validating",
     0,
@@ -387,6 +432,47 @@ export async function extractImageText(
     );
   }
 
+  let encodedDimensions;
+
+  try {
+    encodedDimensions =
+      await readEncodedImageDimensions(file);
+  } catch {
+    throw createImageTextExtractionError(
+      "READ_FAILED",
+      "The selected file is not a valid supported image.",
+      "Use a valid PNG, JPG, JPEG, or WebP image.",
+    );
+  }
+
+  if (
+    encodedDimensions.mimeType === "image/avif" ||
+    encodedDimensions.mimeType === "image/gif" ||
+    encodedDimensions.mimeType === "image/bmp"
+  ) {
+    throw createImageTextExtractionError(
+      "UNSUPPORTED_FILE_TYPE",
+      "This image format is not supported for OCR.",
+      "Use a valid PNG, JPG, JPEG, or WebP image.",
+    );
+  }
+
+  if (
+    encodedDimensions.width >
+      MAX_OCR_IMAGE_DIMENSION ||
+    encodedDimensions.height >
+      MAX_OCR_IMAGE_DIMENSION ||
+    encodedDimensions.width *
+        encodedDimensions.height >
+      MAX_OCR_IMAGE_PIXELS
+  ) {
+    throw createImageTextExtractionError(
+      "FILE_TOO_LARGE",
+      "The selected image dimensions are too large for safe OCR processing.",
+      `Use an image up to ${MAX_OCR_IMAGE_DIMENSION.toLocaleString()} pixels per side and ${MAX_OCR_IMAGE_PIXELS.toLocaleString()} total pixels.`,
+    );
+  }
+
   onProgress?.(
     "reading",
     10,
@@ -415,6 +501,10 @@ export async function extractImageText(
         ocrLanguage,
         1,
         {
+          workerPath: OCR_WORKER_PATH,
+          corePath: OCR_CORE_PATH,
+          langPath: OCR_LANGUAGE_PATH,
+          gzip: true,
           logger: (message) => {
             latestOcrStatus =
               getOcrStatusMessage(

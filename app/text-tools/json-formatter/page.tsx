@@ -7,9 +7,11 @@ import Link from "next/link";
 import {
   JsonFormatter,
 } from "@/components/json-formatter";
+import { absoluteSiteUrl } from "@/lib/site-url";
 
-const PAGE_URL =
-  "https://converterhub.example.com/text-tools/json-formatter";
+const PAGE_URL = absoluteSiteUrl(
+  "/text-tools/json-formatter",
+);
 
 const PAGE_TITLE =
   "JSON Formatter, Validator and Minifier";

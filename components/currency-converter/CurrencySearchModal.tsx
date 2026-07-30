@@ -56,6 +56,7 @@ function AssetIcon({ asset }: AssetIconProps) {
           width={40}
           height={40}
           loading="lazy"
+          referrerPolicy="no-referrer"
           onError={() => setImageFailed(true)}
           className="h-full w-full object-cover"
         />

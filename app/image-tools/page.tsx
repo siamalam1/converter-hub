@@ -2,7 +2,14 @@ import Breadcrumb from "@/components/Breadcrumb";
 import ToolCard from "@/components/ToolCard";
 import ToolPageHero from "@/components/ToolPageHero";
 import { imageTools } from "@/data/image-tools";
+import { createPageMetadata } from "@/lib/page-metadata";
 
+export const metadata = createPageMetadata({
+  title: "Online Image Tools",
+  description:
+    "Compress, resize, crop, convert, and combine supported images into PDF files directly in your browser.",
+  path: "/image-tools",
+});
 
 export default function ImageToolsPage() {
   return (

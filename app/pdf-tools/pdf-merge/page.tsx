@@ -3,6 +3,9 @@ import type { Metadata } from "next";
 import PdfMerge from "@/components/pdf-merge/PdfMerge";
 
 export const metadata: Metadata = {
+  alternates: {
+    canonical: "/pdf-tools/pdf-merge",
+  },
   title: "Merge PDF — Combine Multiple PDF Files",
   description:
     "Merge multiple PDF files into one document directly in your browser. Reorder files, combine every page, and download the merged PDF.",

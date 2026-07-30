@@ -4,6 +4,9 @@ import Link from "next/link";
 import PasswordGenerator from "@/components/password-generator/PasswordGenerator";
 
 export const metadata: Metadata = {
+  alternates: {
+    canonical: "/text-tools/password-generator",
+  },
   title: "Secure Password Generator",
   description:
     "Generate strong random passwords in your browser using the Web Crypto API. Customize length, uppercase letters, lowercase letters, numbers, symbols, and password count.",

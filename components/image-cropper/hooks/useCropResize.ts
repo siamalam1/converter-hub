@@ -28,6 +28,7 @@ type UseCropResizeOptions = {
   containerHeight: number;
   minimumWidth?: number;
   minimumHeight?: number;
+  aspectRatio?: number | null;
 };
 
 type ResizeStart = {
@@ -57,6 +58,7 @@ export default function useCropResize({
   containerHeight,
   minimumWidth = 50,
   minimumHeight = 50,
+  aspectRatio = null,
 }: UseCropResizeOptions) {
   const [isResizing, setIsResizing] = useState(false);
 
@@ -116,6 +118,177 @@ export default function useCropResize({
       const deltaY = event.clientY - resizeStart.pointerY;
 
       const originalCrop = resizeStart.crop;
+      const selectedHandle = resizeStart.handle;
+
+      if (
+        aspectRatio &&
+        Number.isFinite(aspectRatio) &&
+        aspectRatio > 0
+      ) {
+        const rightEdge = originalCrop.x + originalCrop.width;
+        const bottomEdge = originalCrop.y + originalCrop.height;
+        const centerX = originalCrop.x + originalCrop.width / 2;
+        const centerY = originalCrop.y + originalCrop.height / 2;
+        const minimumRatioWidth = Math.max(
+          minimumWidth,
+          minimumHeight * aspectRatio,
+        );
+        const minimumRatioHeight = minimumRatioWidth / aspectRatio;
+
+        const clampToAvailableSpace = (
+          desiredValue: number,
+          minimumValue: number,
+          maximumValue: number,
+        ) => {
+          if (maximumValue <= 0) {
+            return 0;
+          }
+
+          return Math.min(
+            Math.max(
+              desiredValue,
+              Math.min(minimumValue, maximumValue),
+            ),
+            maximumValue,
+          );
+        };
+
+        const chooseCornerWidth = (
+          horizontalWidth: number,
+          verticalWidth: number,
+        ) =>
+          Math.abs(horizontalWidth - originalCrop.width) >=
+          Math.abs(verticalWidth - originalCrop.width)
+            ? horizontalWidth
+            : verticalWidth;
+
+        let nextCrop: CropRect = originalCrop;
+
+        if (selectedHandle === "right") {
+          const maximumWidth = Math.min(
+            containerWidth - originalCrop.x,
+            2 *
+              Math.min(centerY, containerHeight - centerY) *
+              aspectRatio,
+          );
+          const width = clampToAvailableSpace(
+            originalCrop.width + deltaX,
+            minimumRatioWidth,
+            maximumWidth,
+          );
+          const height = width / aspectRatio;
+
+          nextCrop = {
+            x: originalCrop.x,
+            y: centerY - height / 2,
+            width,
+            height,
+          };
+        } else if (selectedHandle === "left") {
+          const maximumWidth = Math.min(
+            rightEdge,
+            2 *
+              Math.min(centerY, containerHeight - centerY) *
+              aspectRatio,
+          );
+          const width = clampToAvailableSpace(
+            originalCrop.width - deltaX,
+            minimumRatioWidth,
+            maximumWidth,
+          );
+          const height = width / aspectRatio;
+
+          nextCrop = {
+            x: rightEdge - width,
+            y: centerY - height / 2,
+            width,
+            height,
+          };
+        } else if (selectedHandle === "bottom") {
+          const maximumHeight = Math.min(
+            containerHeight - originalCrop.y,
+            (2 * Math.min(centerX, containerWidth - centerX)) /
+              aspectRatio,
+          );
+          const height = clampToAvailableSpace(
+            originalCrop.height + deltaY,
+            minimumRatioHeight,
+            maximumHeight,
+          );
+          const width = height * aspectRatio;
+
+          nextCrop = {
+            x: centerX - width / 2,
+            y: originalCrop.y,
+            width,
+            height,
+          };
+        } else if (selectedHandle === "top") {
+          const maximumHeight = Math.min(
+            bottomEdge,
+            (2 * Math.min(centerX, containerWidth - centerX)) /
+              aspectRatio,
+          );
+          const height = clampToAvailableSpace(
+            originalCrop.height - deltaY,
+            minimumRatioHeight,
+            maximumHeight,
+          );
+          const width = height * aspectRatio;
+
+          nextCrop = {
+            x: centerX - width / 2,
+            y: bottomEdge - height,
+            width,
+            height,
+          };
+        } else {
+          const isLeftHandle =
+            selectedHandle === "top-left" ||
+            selectedHandle === "bottom-left";
+          const isTopHandle =
+            selectedHandle === "top-left" ||
+            selectedHandle === "top-right";
+
+          const horizontalWidth = isLeftHandle
+            ? originalCrop.width - deltaX
+            : originalCrop.width + deltaX;
+          const verticalWidth =
+            (isTopHandle
+              ? originalCrop.height - deltaY
+              : originalCrop.height + deltaY) * aspectRatio;
+          const desiredWidth = chooseCornerWidth(
+            horizontalWidth,
+            verticalWidth,
+          );
+          const horizontalBoundary = isLeftHandle
+            ? rightEdge
+            : containerWidth - originalCrop.x;
+          const verticalBoundary = isTopHandle
+            ? bottomEdge
+            : containerHeight - originalCrop.y;
+          const maximumWidth = Math.min(
+            horizontalBoundary,
+            verticalBoundary * aspectRatio,
+          );
+          const width = clampToAvailableSpace(
+            desiredWidth,
+            minimumRatioWidth,
+            maximumWidth,
+          );
+          const height = width / aspectRatio;
+
+          nextCrop = {
+            x: isLeftHandle ? rightEdge - width : originalCrop.x,
+            y: isTopHandle ? bottomEdge - height : originalCrop.y,
+            width,
+            height,
+          };
+        }
+
+        setCrop(nextCrop);
+        return true;
+      }
 
       let nextX = originalCrop.x;
       let nextY = originalCrop.y;
@@ -126,9 +299,9 @@ export default function useCropResize({
       const bottomEdge = originalCrop.y + originalCrop.height;
 
       if (
-        resizeStart.handle === "left" ||
-        resizeStart.handle === "top-left" ||
-        resizeStart.handle === "bottom-left"
+        selectedHandle === "left" ||
+        selectedHandle === "top-left" ||
+        selectedHandle === "bottom-left"
       ) {
         nextX = Math.min(
           Math.max(0, originalCrop.x + deltaX),
@@ -139,9 +312,9 @@ export default function useCropResize({
       }
 
       if (
-        resizeStart.handle === "right" ||
-        resizeStart.handle === "top-right" ||
-        resizeStart.handle === "bottom-right"
+        selectedHandle === "right" ||
+        selectedHandle === "top-right" ||
+        selectedHandle === "bottom-right"
       ) {
         nextWidth = Math.min(
           Math.max(minimumWidth, originalCrop.width + deltaX),
@@ -150,9 +323,9 @@ export default function useCropResize({
       }
 
       if (
-        resizeStart.handle === "top" ||
-        resizeStart.handle === "top-left" ||
-        resizeStart.handle === "top-right"
+        selectedHandle === "top" ||
+        selectedHandle === "top-left" ||
+        selectedHandle === "top-right"
       ) {
         nextY = Math.min(
           Math.max(0, originalCrop.y + deltaY),
@@ -163,9 +336,9 @@ export default function useCropResize({
       }
 
       if (
-        resizeStart.handle === "bottom" ||
-        resizeStart.handle === "bottom-left" ||
-        resizeStart.handle === "bottom-right"
+        selectedHandle === "bottom" ||
+        selectedHandle === "bottom-left" ||
+        selectedHandle === "bottom-right"
       ) {
         nextHeight = Math.min(
           Math.max(minimumHeight, originalCrop.height + deltaY),
@@ -185,6 +358,7 @@ export default function useCropResize({
     [
       containerHeight,
       containerWidth,
+      aspectRatio,
       isResizing,
       minimumHeight,
       minimumWidth,

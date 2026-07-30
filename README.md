@@ -1,36 +1,91 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ConverterHub
 
-## Getting Started
+ConverterHub is a Next.js application containing browser-based image,
+PDF, text, QR/barcode, SEO, unit, and currency tools.
 
-First, run the development server:
+## Requirements
+
+- Node.js 20.19+, 22.13+, or 24+
+- npm 11.16.0
+- An ExchangeRate-API key for fiat currency conversions
+
+## Local setup
 
 ```bash
+npm ci
+copy .env.example .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+On macOS or Linux, replace the `copy` command with:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+cp .env.example .env.local
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Open <http://localhost:3000>.
 
-## Learn More
+## Environment variables
 
-To learn more about Next.js, take a look at the following resources:
+Copy `.env.example` to `.env.local`. Never commit `.env.local` or production
+credentials.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `NEXT_PUBLIC_APP_URL` | Yes in production | Public HTTPS origin used for canonical URLs, `robots.txt`, and `sitemap.xml` |
+| `EXCHANGE_RATE_API_KEY` | Yes, for fiat conversion | ExchangeRate-API server credential |
+| `EXCHANGE_RATE_API_BASE_URL` | No | Fiat provider base URL |
+| `FIAT_PROVIDER_TIMEOUT_MS` | No | Fiat request timeout, clamped to 1-30 seconds |
+| `COINGECKO_API_BASE_URL` | No | CoinGecko API base URL |
+| `COINGECKO_API_KEY` | No | CoinGecko Demo API key |
+| `CRYPTO_PROVIDER_TIMEOUT_MS` | No | Crypto request timeout, clamped to 1-30 seconds |
+| `CURRENCY_CACHE_MAX_ENTRIES` | No | In-process cache limit, clamped to 10-10000 |
+| `CURRENCY_TRUSTED_PROXY` | No | Trusted client-IP proxy: `vercel`, `cloudflare`, or `forwarded` |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+`NEXT_PUBLIC_APP_URL` is intentionally exposed to the browser. Provider
+credentials are server-only and must never use the `NEXT_PUBLIC_` prefix.
 
-## Deploy on Vercel
+Vercel and Cloudflare Pages are detected automatically for currency API
+client identification. For another reverse proxy, set
+`CURRENCY_TRUSTED_PROXY=forwarded` only after configuring the proxy to remove
+client-supplied `X-Forwarded-For` and `X-Real-IP` headers. The included
+rate limiter is process-local; multi-instance deployments should also apply a
+distributed rate limit or platform WAF rule to `/api/currency`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Verification
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm run lint
+npm run typecheck
+npm run security:audit
+npm run build
+npm run start
+npm run smoke
+```
+
+Run `npm run smoke` against a running production server. Override
+`SMOKE_BASE_URL` and `SMOKE_CANONICAL_ORIGIN` when testing a deployed host.
+Run all compile-time checks with:
+
+```bash
+npm run check
+```
+
+## Production
+
+Set `NEXT_PUBLIC_APP_URL` to the final HTTPS origin and configure the provider
+environment variables in the deployment platform, then run:
+
+```bash
+npm ci
+npm run build
+npm run start
+```
+
+Production builds intentionally fail when no public application URL is
+available. Vercel's production URL and Cloudflare Pages' URL are detected
+automatically, but setting `NEXT_PUBLIC_APP_URL` explicitly is recommended.
+
+Deploy only after `npm run check` and `npm run security:audit` succeed. The
+included GitHub Actions workflow runs both on pushes to `main` and pull
+requests. Dependabot checks npm dependencies weekly.

@@ -9,6 +9,11 @@ import type {
   FileExtractionOptions,
   FileExtractionResult,
 } from "@/lib/file-extractors/file-extractor-types";
+import {
+  MAX_PDF_PAGE_COUNT,
+  MAX_PDF_TEXT_ITEMS_PER_PAGE,
+} from "@/lib/pdf/pdf-limits";
+import { WORD_COUNTER_MAX_TEXT_LENGTH } from "@/lib/text/word-counter-constants";
 
 export class PdfTextExtractionError extends Error {
   readonly code: FileExtractionErrorCode;
@@ -200,6 +205,17 @@ async function extractPageText(
   const textContent =
     await page.getTextContent();
 
+  if (
+    textContent.items.length >
+    MAX_PDF_TEXT_ITEMS_PER_PAGE
+  ) {
+    throw createPdfTextExtractionError(
+      "FILE_TOO_LARGE",
+      "A PDF page contains too many text elements to process safely.",
+      `The per-page safety limit is ${MAX_PDF_TEXT_ITEMS_PER_PAGE.toLocaleString()} text elements.`,
+    );
+  }
+
   const parts: string[] = [];
 
   for (
@@ -284,8 +300,27 @@ export async function extractPdfText(
     pdfDocument =
       (await loadingTask.promise) as unknown as PdfDocumentLike;
 
+    if (pdfDocument.numPages <= 0) {
+      throw createPdfTextExtractionError(
+        "NO_TEXT_FOUND",
+        "This PDF does not contain any pages.",
+      );
+    }
+
+    if (
+      pdfDocument.numPages >
+      MAX_PDF_PAGE_COUNT
+    ) {
+      throw createPdfTextExtractionError(
+        "FILE_TOO_LARGE",
+        "This PDF contains too many pages to process safely.",
+        `The browser safety limit is ${MAX_PDF_PAGE_COUNT.toLocaleString()} pages.`,
+      );
+    }
+
     const pageTexts: string[] = [];
     const emptyPages: number[] = [];
+    let extractedCharacterCount = 0;
 
     for (
       let pageNumber = 1;
@@ -312,6 +347,20 @@ export async function extractPdfText(
           pageNumber,
         );
       } else {
+        extractedCharacterCount +=
+          normalizedPageText.length;
+
+        if (
+          extractedCharacterCount >
+          WORD_COUNTER_MAX_TEXT_LENGTH
+        ) {
+          throw createPdfTextExtractionError(
+            "FILE_TOO_LARGE",
+            "The PDF contains too much selectable text to process safely.",
+            `The extracted-text limit is ${WORD_COUNTER_MAX_TEXT_LENGTH.toLocaleString()} characters.`,
+          );
+        }
+
         pageTexts.push(
           normalizedPageText,
         );
@@ -340,6 +389,17 @@ export async function extractPdfText(
       pageTexts
         .join("\n\n")
         .trim();
+
+    if (
+      extractedText.length >
+      WORD_COUNTER_MAX_TEXT_LENGTH
+    ) {
+      throw createPdfTextExtractionError(
+        "FILE_TOO_LARGE",
+        "The PDF contains too much selectable text to process safely.",
+        `The extracted-text limit is ${WORD_COUNTER_MAX_TEXT_LENGTH.toLocaleString()} characters.`,
+      );
+    }
 
     if (!extractedText) {
       throw createPdfTextExtractionError(

@@ -4,9 +4,11 @@ import Link from "next/link";
 import {
   RemoveDuplicateLines,
 } from "@/components/remove-duplicate-lines";
+import { absoluteSiteUrl } from "@/lib/site-url";
 
-const pageUrl =
-  "https://converterhub.example.com/text-tools/remove-duplicate-lines";
+const pageUrl = absoluteSiteUrl(
+  "/text-tools/remove-duplicate-lines",
+);
 
 const pageTitle =
   "Remove Duplicate Lines Online from Text, PDF, DOCX, Excel and Images";
@@ -351,14 +353,13 @@ const breadcrumbSchema = {
       "@type": "ListItem",
       position: 1,
       name: "Home",
-      item: "https://converterhub.example.com/",
+      item: absoluteSiteUrl("/"),
     },
     {
       "@type": "ListItem",
       position: 2,
       name: "Text Tools",
-      item:
-        "https://converterhub.example.com/text-tools",
+      item: absoluteSiteUrl("/text-tools"),
     },
     {
       "@type": "ListItem",

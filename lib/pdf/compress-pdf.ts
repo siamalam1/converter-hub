@@ -1,6 +1,10 @@
 import { PDFDocument } from "pdf-lib";
 
 import type { PdfCompressionLevel } from "@/components/pdf-compressor/CompressionOptions";
+import {
+  assertPdfFileSize,
+  assertPdfPageCount,
+} from "@/lib/pdf/pdf-limits";
 
 export type CompressPdfOptions = {
   level: PdfCompressionLevel;
@@ -39,20 +43,6 @@ function createOutputFileName(
   return `${cleanName}-compressed.pdf`;
 }
 
-function getObjectsPerTick(level: PdfCompressionLevel): number {
-  switch (level) {
-    case "high":
-      return 25;
-
-    case "medium":
-      return 50;
-
-    case "low":
-    default:
-      return 100;
-  }
-}
-
 function calculateSavedPercentage(
   originalSize: number,
   compressedSize: number,
@@ -78,6 +68,8 @@ export async function compressPdf(
     throw new Error(`"${file.name}" is empty.`);
   }
 
+  assertPdfFileSize(file);
+
   try {
     const sourceBytes = await file.arrayBuffer();
 
@@ -87,11 +79,15 @@ export async function compressPdf(
       throwOnInvalidObject: true,
     });
 
-    if (pdfDocument.getPageCount() === 0) {
-      throw new Error(`"${file.name}" does not contain any pages.`);
-    }
+    assertPdfPageCount(
+      file.name,
+      pdfDocument.getPageCount(),
+    );
 
-    if (options.level === "medium" || options.level === "high") {
+    if (
+      options.level ===
+      "remove-metadata"
+    ) {
       pdfDocument.setTitle("");
       pdfDocument.setAuthor("");
       pdfDocument.setSubject("");
@@ -103,7 +99,7 @@ export async function compressPdf(
     const compressedBytes = await pdfDocument.save({
       useObjectStreams: true,
       addDefaultPage: false,
-      objectsPerTick: getObjectsPerTick(options.level),
+      objectsPerTick: 50,
       updateFieldAppearances: false,
     });
 

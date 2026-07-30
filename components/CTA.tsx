@@ -15,7 +15,7 @@ export default function CTA() {
 
         <div className="mt-10">
           <Link
-            href="#"
+            href="#tool-categories"
             className="inline-flex rounded-xl bg-white px-8 py-4 text-lg font-semibold text-blue-600 transition hover:bg-blue-50"
           >
             Get Started Free

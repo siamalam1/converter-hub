@@ -21,6 +21,12 @@ export const MAX_SPREADSHEET_FILE_SIZE =
 export const MAX_IMAGE_FILE_SIZE =
   15 * FILE_SIZE_ONE_MEGABYTE;
 
+export const MAX_OCR_IMAGE_DIMENSION =
+  16_384;
+
+export const MAX_OCR_IMAGE_PIXELS =
+  40_000_000;
+
 export const DEFAULT_OCR_LANGUAGE =
   "eng";
 

@@ -14,6 +14,7 @@ import CropAspectRatio, {
 } from "./CropAspectRatio";
 import CropOverlay from "./CropOverlay";
 import useCropDrag from "./hooks/useCropDrag";
+import useKeyboardCrop from "./hooks/useKeyboardCrop";
 import useCropResize from "./hooks/useCropResize";
 
 function getAspectRatioValue(
@@ -38,14 +39,59 @@ function getAspectRatioValue(
   }
 }
 
+function fitCropToAspectRatio(
+  crop: CropRect,
+  ratio: number,
+  containerWidth: number,
+  containerHeight: number,
+): CropRect {
+  if (
+    containerWidth <= 0 ||
+    containerHeight <= 0 ||
+    !Number.isFinite(ratio) ||
+    ratio <= 0
+  ) {
+    return crop;
+  }
+
+  const x = Math.min(
+    Math.max(0, crop.x),
+    Math.max(0, containerWidth - 1),
+  );
+  const y = Math.min(
+    Math.max(0, crop.y),
+    Math.max(0, containerHeight - 1),
+  );
+  const availableWidth = containerWidth - x;
+  const availableHeight = containerHeight - y;
+  const maximumWidth = Math.min(
+    availableWidth,
+    availableHeight * ratio,
+  );
+  const preferredMinimumWidth = Math.max(50, 50 * ratio);
+  const width = Math.min(
+    maximumWidth,
+    Math.max(crop.width, Math.min(preferredMinimumWidth, maximumWidth)),
+  );
+
+  return {
+    x,
+    y,
+    width,
+    height: width / ratio,
+  };
+}
+
 type CropAreaProps = {
   file: File;
   onCropChange: (crop: CropRect) => void;
+  disabled?: boolean;
 };
 
 export default function CropArea({
   file,
   onCropChange,
+  disabled = false,
 }: CropAreaProps)  {
   const containerRef = useRef<HTMLDivElement>(null);
   const imageRef = useRef<HTMLImageElement>(null);
@@ -62,6 +108,8 @@ export default function CropArea({
 
   const [aspectRatio, setAspectRatio] =
   useState<CropAspectRatioValue>("free");
+  const selectedAspectRatio =
+    getAspectRatioValue(aspectRatio);
 
   const imageUrl = useMemo(() => URL.createObjectURL(file), [file]);
 
@@ -96,12 +144,34 @@ useEffect(() => {
 
   const scaleX = naturalImageSize.width / containerSize.width;
   const scaleY = naturalImageSize.height / containerSize.height;
+  const scaledX = Math.min(
+    naturalImageSize.width - 1,
+    Math.max(0, Math.round(crop.x * scaleX)),
+  );
+  const scaledY = Math.min(
+    naturalImageSize.height - 1,
+    Math.max(0, Math.round(crop.y * scaleY)),
+  );
+  const scaledRight = Math.min(
+    naturalImageSize.width,
+    Math.max(
+      scaledX + 1,
+      Math.round((crop.x + crop.width) * scaleX),
+    ),
+  );
+  const scaledBottom = Math.min(
+    naturalImageSize.height,
+    Math.max(
+      scaledY + 1,
+      Math.round((crop.y + crop.height) * scaleY),
+    ),
+  );
 
   onCropChange({
-    x: Math.round(crop.x * scaleX),
-    y: Math.round(crop.y * scaleY),
-    width: Math.round(crop.width * scaleX),
-    height: Math.round(crop.height * scaleY),
+    x: scaledX,
+    y: scaledY,
+    width: scaledRight - scaledX,
+    height: scaledBottom - scaledY,
   });
 }, [
   crop,
@@ -123,7 +193,41 @@ useEffect(() => {
     containerHeight: containerSize.height,
     minimumWidth: 50,
     minimumHeight: 50,
+    aspectRatio: selectedAspectRatio,
   });
+
+  const {
+    handleCropKeyDown,
+  } = useKeyboardCrop({
+    crop,
+    setCrop,
+    containerWidth: containerSize.width,
+    containerHeight: containerSize.height,
+    aspectRatio: selectedAspectRatio,
+    disabled,
+    minimumWidth: 50,
+    minimumHeight: 50,
+  });
+
+  useEffect(() => {
+    if (!selectedAspectRatio) {
+      return;
+    }
+
+    setCrop((currentCrop) =>
+      fitCropToAspectRatio(
+        currentCrop,
+        selectedAspectRatio,
+        containerSize.width,
+        containerSize.height,
+      ),
+    );
+  }, [
+    containerSize.height,
+    containerSize.width,
+    selectedAspectRatio,
+    setCrop,
+  ]);
 
   useEffect(() => {
     return () => {
@@ -205,45 +309,22 @@ useEffect(() => {
 };
 
   const handleResetCrop = () => {
-    setCrop(initialCrop);
+    setCrop(
+      selectedAspectRatio
+        ? fitCropToAspectRatio(
+            initialCrop,
+            selectedAspectRatio,
+            containerSize.width,
+            containerSize.height,
+          )
+        : initialCrop,
+    );
 };
 
   const handleAspectRatioChange = (
   nextRatio: CropAspectRatioValue,
 ) => {
   setAspectRatio(nextRatio);
-
-  const ratioValue = getAspectRatioValue(nextRatio);
-
-  if (!ratioValue) {
-    return;
-  }
-
-  setCrop((currentCrop) => {
-    const maximumWidth = Math.max(
-      50,
-      containerSize.width - currentCrop.x,
-    );
-
-    const maximumHeight = Math.max(
-      50,
-      containerSize.height - currentCrop.y,
-    );
-
-    let nextWidth = Math.min(currentCrop.width, maximumWidth);
-    let nextHeight = nextWidth / ratioValue;
-
-    if (nextHeight > maximumHeight) {
-      nextHeight = maximumHeight;
-      nextWidth = nextHeight * ratioValue;
-    }
-
-    return {
-      ...currentCrop,
-      width: Math.max(50, nextWidth),
-      height: Math.max(50, nextHeight),
-    };
-  });
 };
 
   return (
@@ -275,6 +356,8 @@ useEffect(() => {
         onPointerDown={handleCropPointerDown}
         onPointerMove={handleCropPointerMove}
         onPointerUp={handleCropPointerUp}
+        onKeyDown={handleCropKeyDown}
+        disabled={disabled}
       />
     )}
   </div>
@@ -284,7 +367,7 @@ useEffect(() => {
   <CropAspectRatio
     value={aspectRatio}
     onChange={handleAspectRatioChange}
-    disabled={isDragging || isResizing}
+    disabled={disabled || isDragging || isResizing}
   />
 </div>
 
@@ -292,7 +375,7 @@ useEffect(() => {
   <button
     type="button"
     onClick={handleResetCrop}
-    disabled={isDragging || isResizing}
+    disabled={disabled || isDragging || isResizing}
     className="inline-flex min-h-11 items-center justify-center rounded-xl border border-gray-300 bg-white px-5 py-2.5 text-sm font-semibold text-gray-700 shadow-sm transition hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
   >
     Reset Crop
@@ -300,6 +383,7 @@ useEffect(() => {
 </div>
 
       <p
+        id="crop-keyboard-instructions"
         className="text-center text-sm text-gray-600"
         aria-live="polite"
       >
@@ -307,7 +391,7 @@ useEffect(() => {
           ? "Resize the crop selection using the handles."
           : isDragging
             ? "Move the crop selection to your preferred position."
-            : "Drag the crop box or use its handles to adjust the selection."}
+            : "Drag the crop box or use its handles. With keyboard focus, use Arrow keys to move, Shift plus Arrow for larger steps, or Alt plus Arrow to resize."}
       </p>
     </section>
   );

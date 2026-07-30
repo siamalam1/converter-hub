@@ -10,6 +10,11 @@ import {
 
 import { DownloadButton } from "@/components/shared/image";
 import { imagesToPdf } from "@/lib/pdf/images-to-pdf";
+import {
+  MAX_IMAGE_TO_PDF_FILE_COUNT,
+  MAX_IMAGE_TO_PDF_FILE_SIZE_BYTES,
+  MAX_IMAGE_TO_PDF_TOTAL_BYTES,
+} from "@/lib/pdf/pdf-limits";
 
 import CreatePdfButton from "./CreatePdfButton";
 import ImageList from "./ImageList";
@@ -27,9 +32,6 @@ const ACCEPTED_IMAGE_TYPES = [
   "image/gif",
   "image/bmp",
 ];
-
-const MAX_FILE_SIZE = 25 * 1024 * 1024;
-const MAX_IMAGE_COUNT = 50;
 
 function createFileIdentity(file: File): string {
   return `${file.name}-${file.size}-${file.lastModified}`;
@@ -49,10 +51,13 @@ function validateFiles(files: File[]): {
       };
     }
 
-    if (file.size > MAX_FILE_SIZE) {
+    if (
+      file.size >
+      MAX_IMAGE_TO_PDF_FILE_SIZE_BYTES
+    ) {
       return {
         validFiles: [],
-        error: `"${file.name}" is larger than 25 MB.`,
+        error: `"${file.name}" is larger than 15 MB.`,
       };
     }
 
@@ -114,12 +119,36 @@ export default function ImageToPdf() {
 
       const nextFiles = [...currentFiles, ...uniqueNewFiles];
 
-      if (nextFiles.length > MAX_IMAGE_COUNT) {
+      if (
+        nextFiles.length >
+        MAX_IMAGE_TO_PDF_FILE_COUNT
+      ) {
         setError(
-          `You can add a maximum of ${MAX_IMAGE_COUNT} images.`,
+          `You can add a maximum of ${MAX_IMAGE_TO_PDF_FILE_COUNT} images.`,
         );
 
-        return nextFiles.slice(0, MAX_IMAGE_COUNT);
+        return nextFiles.slice(
+          0,
+          MAX_IMAGE_TO_PDF_FILE_COUNT,
+        );
+      }
+
+      const totalBytes =
+        nextFiles.reduce(
+          (total, file) =>
+            total + file.size,
+          0,
+        );
+
+      if (
+        totalBytes >
+        MAX_IMAGE_TO_PDF_TOTAL_BYTES
+      ) {
+        setError(
+          "Selected images cannot exceed 100 MB in total.",
+        );
+
+        return currentFiles;
       }
 
       setError("");
@@ -296,6 +325,7 @@ export default function ImageToPdf() {
           multiple
           onChange={handleFileInputChange}
           disabled={isCreating}
+          aria-label="Select images to add to the PDF"
           className="sr-only"
         />
 
@@ -326,15 +356,19 @@ export default function ImageToPdf() {
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            disabled={isCreating || files.length >= MAX_IMAGE_COUNT}
+            disabled={
+              isCreating ||
+              files.length >=
+                MAX_IMAGE_TO_PDF_FILE_COUNT
+            }
             className="mt-5 inline-flex min-h-11 items-center justify-center rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-gray-400"
           >
             {files.length > 0 ? "Add More Images" : "Select Images"}
           </button>
 
           <p className="mt-3 text-xs text-gray-500">
-            JPG, PNG, WebP, AVIF, GIF or BMP · Maximum 25 MB each ·
-            Up to {MAX_IMAGE_COUNT} images
+            JPG, PNG, WebP, AVIF, GIF or BMP · Maximum 15 MB each ·
+            Up to {MAX_IMAGE_TO_PDF_FILE_COUNT} images and 100 MB total
           </p>
         </div>
 

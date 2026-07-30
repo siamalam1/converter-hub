@@ -11,7 +11,3 @@ updates:
     labels:
       - "dependencies"
       - "security"
-
-git add .github/dependabot.yml
-git commit -m "chore: add Dependabot configuration"
-git push

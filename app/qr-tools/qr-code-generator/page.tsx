@@ -3,6 +3,9 @@ import type { Metadata } from "next";
 import QrCodeGenerator from "@/components/qr-code-generator/QrCodeGenerator";
 
 export const metadata: Metadata = {
+  alternates: {
+    canonical: "/qr-tools/qr-code-generator",
+  },
   title: "QR Code Generator — Create Custom QR Codes",
   description:
     "Generate a custom QR code from text, URLs, contact details, or other content. Adjust the size, margin, error correction, and colors, then download the QR code as a PNG image.",

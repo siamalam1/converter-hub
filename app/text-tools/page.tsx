@@ -1,5 +1,13 @@
 import CategoryPage from "@/components/CategoryPage";
 import { textTools } from "@/data/text-tools";
+import { createPageMetadata } from "@/lib/page-metadata";
+
+export const metadata = createPageMetadata({
+  title: "Online Text Tools",
+  description:
+    "Count, transform, deduplicate, format, and generate text securely with focused browser-based tools.",
+  path: "/text-tools",
+});
 
 export default function TextToolsPage() {
   return (

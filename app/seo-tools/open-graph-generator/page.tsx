@@ -7,9 +7,11 @@ import Link from "next/link";
 import {
   OpenGraphGenerator,
 } from "@/components/open-graph-generator";
+import { absoluteSiteUrl } from "@/lib/site-url";
 
-const PAGE_URL =
-  "https://converterhub.example.com/seo-tools/open-graph-generator";
+const PAGE_URL = absoluteSiteUrl(
+  "/seo-tools/open-graph-generator",
+);
 
 const PAGE_TITLE =
   "Free Open Graph Meta Tag Generator";

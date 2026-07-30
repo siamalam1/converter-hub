@@ -3,7 +3,7 @@ import {
   getDocument,
   type PDFDocumentLoadingTask,
   type PDFDocumentProxy,
-} from "pdfjs-dist";
+} from "pdfjs-dist/legacy/build/pdf.mjs";
 
 import {
   Document,
@@ -17,9 +17,15 @@ import type {
   PdfWordLayoutMode,
   PdfWordParagraphSpacing,
 } from "@/components/pdf-to-word/ConversionOptions";
+import {
+  assertPdfFileSize,
+  assertPdfPageCount,
+  MAX_PDF_TEXT_ITEMS_PER_PAGE,
+  MAX_PDF_TO_WORD_CHARACTERS,
+} from "@/lib/pdf/pdf-limits";
 
 GlobalWorkerOptions.workerSrc = new URL(
-  "pdfjs-dist/build/pdf.worker.min.mjs",
+  "pdfjs-dist/legacy/build/pdf.worker.min.mjs",
   import.meta.url,
 ).toString();
 
@@ -65,6 +71,7 @@ type ExtractedLine = {
 type ExtractedPage = {
   pageNumber: number;
   lines: ExtractedLine[];
+  characterCount: number;
 };
 
 const LINE_Y_TOLERANCE = 3;
@@ -164,23 +171,24 @@ function groupItemsIntoLines(
 
   const lineGroups: ExtractedTextItem[][] = [];
 
-  sortedItems.forEach((item) => {
-    const existingGroup = lineGroups.find((group) => {
-      const referenceItem = group[0];
+  for (const item of sortedItems) {
+    const existingGroup =
+      lineGroups[lineGroups.length - 1];
+    const referenceItem =
+      existingGroup?.[0];
 
-      return (
-        referenceItem &&
-        Math.abs(referenceItem.y - item.y) <= LINE_Y_TOLERANCE
-      );
-    });
-
-    if (existingGroup) {
+    if (
+      existingGroup &&
+      referenceItem &&
+      Math.abs(referenceItem.y - item.y) <=
+        LINE_Y_TOLERANCE
+    ) {
       existingGroup.push(item);
-      return;
+      continue;
     }
 
     lineGroups.push([item]);
-  });
+  }
 
   return lineGroups
     .map((group) => {
@@ -213,10 +221,14 @@ function groupItemsIntoLines(
       return {
         text: normalizeText(lineText),
         y: sortedGroup[0]?.y ?? 0,
-        height: Math.max(
-          ...sortedGroup.map((item) =>
-            Math.max(item.height, 1),
-          ),
+        height: sortedGroup.reduce(
+          (maximumHeight, item) =>
+            Math.max(
+              maximumHeight,
+              item.height,
+              1,
+            ),
+          1,
         ),
       };
     })
@@ -412,6 +424,7 @@ async function loadPdfDocument(
 async function extractPageText(
   pdfDocument: PDFDocumentProxy,
   pageNumber: number,
+  fileName: string,
 ): Promise<ExtractedPage> {
   const page = await pdfDocument.getPage(pageNumber);
 
@@ -420,6 +433,17 @@ async function extractPageText(
       includeMarkedContent: false,
       disableNormalization: false,
     });
+
+    if (
+      textContent.items.length >
+      MAX_PDF_TEXT_ITEMS_PER_PAGE
+    ) {
+      throw new Error(
+        `"${fileName}" has more than ${MAX_PDF_TEXT_ITEMS_PER_PAGE.toLocaleString()} text elements on page ${pageNumber}.`,
+      );
+    }
+
+    let characterCount = 0;
 
     const textItems: ExtractedTextItem[] =
   textContent.items.flatMap((item) => {
@@ -440,6 +464,9 @@ async function extractPageText(
       return [];
     }
 
+    characterCount +=
+      normalizedText.length;
+
     return [
       {
         text: normalizedText,
@@ -455,6 +482,7 @@ async function extractPageText(
     return {
       pageNumber,
       lines: groupItemsIntoLines(textItems),
+      characterCount,
     };
   } finally {
     page.cleanup();
@@ -520,6 +548,8 @@ export async function getPdfPageCount(
     throw new Error(`"${file.name}" is empty.`);
   }
 
+  assertPdfFileSize(file);
+
   let loadingTask: PDFDocumentLoadingTask | null = null;
 
   try {
@@ -527,11 +557,10 @@ export async function getPdfPageCount(
 
     loadingTask = loadedPdf.loadingTask;
 
-    if (loadedPdf.pdfDocument.numPages <= 0) {
-      throw new Error(
-        `"${file.name}" does not contain any pages.`,
-      );
-    }
+    assertPdfPageCount(
+      file.name,
+      loadedPdf.pdfDocument.numPages,
+    );
 
     return loadedPdf.pdfDocument.numPages;
   } catch (error) {
@@ -555,6 +584,8 @@ export async function convertPdfToWord(
     throw new Error(`"${file.name}" is empty.`);
   }
 
+  assertPdfFileSize(file);
+
   let loadingTask: PDFDocumentLoadingTask | null = null;
 
   try {
@@ -564,6 +595,10 @@ export async function convertPdfToWord(
 
     const { pdfDocument } = loadedPdf;
     const totalPages = pdfDocument.numPages;
+    assertPdfPageCount(
+      file.name,
+      totalPages,
+    );
 
     if (totalPages <= 0) {
       throw new Error(
@@ -572,6 +607,7 @@ export async function convertPdfToWord(
     }
 
     const extractedPages: ExtractedPage[] = [];
+    let totalExtractedCharacters = 0;
 
     options.onProgress?.(0, totalPages);
 
@@ -583,7 +619,20 @@ export async function convertPdfToWord(
       const extractedPage = await extractPageText(
         pdfDocument,
         pageNumber,
+        file.name,
       );
+
+      totalExtractedCharacters +=
+        extractedPage.characterCount;
+
+      if (
+        totalExtractedCharacters >
+        MAX_PDF_TO_WORD_CHARACTERS
+      ) {
+        throw new Error(
+          `"${file.name}" contains more than ${MAX_PDF_TO_WORD_CHARACTERS.toLocaleString()} selectable characters. Convert a smaller page range.`,
+        );
+      }
 
       extractedPages.push(extractedPage);
 

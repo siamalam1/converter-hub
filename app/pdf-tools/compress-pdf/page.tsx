@@ -3,6 +3,9 @@ import type { Metadata } from "next";
 import PdfCompressor from "@/components/pdf-compressor/PdfCompressor";
 
 export const metadata: Metadata = {
+  alternates: {
+    canonical: "/pdf-tools/compress-pdf",
+  },
   title: "Compress PDF — Reduce PDF File Size",
   description:
     "Optimize and reduce PDF file size directly in your browser. Choose a compression level and download the optimized document.",

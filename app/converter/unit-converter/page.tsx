@@ -3,6 +3,9 @@ import type { Metadata } from "next";
 import UnitConverter from "@/components/unit-converter/UnitConverter";
 
 export const metadata: Metadata = {
+  alternates: {
+    canonical: "/converter/unit-converter",
+  },
   title: "Unit Converter — Convert Measurements Online",
   description:
     "Convert length, weight, temperature, area, volume, speed, time, and data storage units instantly with this free online unit converter.",

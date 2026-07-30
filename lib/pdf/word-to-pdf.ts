@@ -133,19 +133,30 @@ function normalizeText(text: string): string {
 }
 
 /**
- * Standard PDF fonts use WinAnsi encoding and cannot represent every
- * Unicode character. Common punctuation is normalized and unsupported
- * characters are replaced so conversion does not crash.
+ * Standard PDF fonts use WinAnsi encoding. Common punctuation is
+ * normalized, but unsupported characters must be rejected explicitly
+ * instead of silently corrupting document text.
  */
 function makeStandardFontSafe(text: string): string {
-  return text
+  const normalizedText = text
     .normalize("NFKC")
     .replace(/[“”„‟]/g, '"')
     .replace(/[‘’‚‛]/g, "'")
     .replace(/[–—]/g, "-")
     .replace(/…/g, "...")
-    .replace(/\u2022/g, "-")
-    .replace(/[^\x09\x0A\x0D\x20-\x7E\xA0-\xFF]/g, "?");
+    .replace(/\u2022/g, "-");
+
+  if (
+    /[^\x09\x0A\x0D\x20-\x7E\xA0-\xFF]/u.test(
+      normalizedText,
+    )
+  ) {
+    throw new Error(
+      "This document contains characters that the current PDF font cannot represent. Convert the document to PDF in Word or use Latin-based text only; the converter will not replace unsupported text silently.",
+    );
+  }
+
+  return normalizedText;
 }
 
 function parseDocumentBlocks(html: string): DocumentBlock[] {
@@ -456,6 +467,20 @@ export async function convertWordToPdf(
     if (blocks.length === 0) {
       throw new Error(
         `"${file.name}" does not contain readable document text.`,
+      );
+    }
+
+    try {
+      blocks.forEach((block) => {
+        makeStandardFontSafe(block.text);
+      });
+    } catch (encodingError) {
+      throw new Error(
+        `"${file.name}" cannot be converted safely. ${
+          encodingError instanceof Error
+            ? encodingError.message
+            : "The document contains unsupported text."
+        }`,
       );
     }
 

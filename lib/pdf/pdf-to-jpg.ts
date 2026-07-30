@@ -3,12 +3,17 @@ import {
   getDocument,
   type PDFDocumentLoadingTask,
   type PDFDocumentProxy,
-} from "pdfjs-dist";
+} from "pdfjs-dist/legacy/build/pdf.mjs";
 
 import type { PdfJpgResolution } from "@/components/pdf-to-jpg/ConversionOptions";
+import {
+  assertPdfFileSize,
+  assertPdfPageCount,
+  getSafeRenderPixelTotal,
+} from "@/lib/pdf/pdf-limits";
 
 GlobalWorkerOptions.workerSrc = new URL(
-  "pdfjs-dist/build/pdf.worker.min.mjs",
+  "pdfjs-dist/legacy/build/pdf.worker.min.mjs",
   import.meta.url,
 ).toString();
 
@@ -188,6 +193,8 @@ export async function getPdfPageCount(file: File): Promise<number> {
     throw new Error(`"${file.name}" is empty.`);
   }
 
+  assertPdfFileSize(file);
+
   let loadingTask: PDFDocumentLoadingTask | null = null;
 
   try {
@@ -197,9 +204,10 @@ export async function getPdfPageCount(file: File): Promise<number> {
 
     const { pdfDocument } = loadedPdf;
 
-    if (pdfDocument.numPages <= 0) {
-      throw new Error(`"${file.name}" does not contain any pages.`);
-    }
+    assertPdfPageCount(
+      file.name,
+      pdfDocument.numPages,
+    );
 
     return pdfDocument.numPages;
   } catch (error) {
@@ -230,6 +238,8 @@ export async function convertPdfToJpg(
     throw new Error(`"${file.name}" is empty.`);
   }
 
+  assertPdfFileSize(file);
+
   const scale = getRenderingScale(options.resolution);
   const jpegQuality = normalizeQuality(options.quality);
   const baseFileName = createBaseFileName(file.name);
@@ -245,11 +255,13 @@ let pdfDocument: PDFDocumentProxy | null = null;
 
     const totalPages = pdfDocument.numPages;
 
-    if (totalPages <= 0) {
-      throw new Error(`"${file.name}" does not contain any pages.`);
-    }
+    assertPdfPageCount(
+      file.name,
+      totalPages,
+    );
 
     const outputFiles: File[] = [];
+    let totalRenderedPixels = 0;
 
     options.onProgress?.(0, totalPages);
 
@@ -260,6 +272,14 @@ let pdfDocument: PDFDocumentProxy | null = null;
     ) {
       const page = await pdfDocument.getPage(pageNumber);
       const viewport = page.getViewport({ scale });
+
+      totalRenderedPixels =
+        getSafeRenderPixelTotal(
+          file.name,
+          viewport.width,
+          viewport.height,
+          totalRenderedPixels,
+        );
 
       const canvas = document.createElement("canvas");
 

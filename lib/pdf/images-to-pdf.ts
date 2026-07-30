@@ -5,6 +5,15 @@ import type {
   PdfOrientation,
   PdfPageSize,
 } from "@/components/image-to-pdf/PdfOptions";
+import { readEncodedImageDimensions } from "@/lib/image/read-image-dimensions";
+import {
+  MAX_IMAGE_DIMENSION,
+  MAX_IMAGE_PIXELS,
+  MAX_IMAGE_TO_PDF_FILE_COUNT,
+  MAX_IMAGE_TO_PDF_FILE_SIZE_BYTES,
+  MAX_IMAGE_TO_PDF_TOTAL_BYTES,
+  MAX_TOTAL_IMAGE_PIXELS,
+} from "@/lib/pdf/pdf-limits";
 
 export type ImagesToPdfOptions = {
   pageSize: PdfPageSize;
@@ -18,6 +27,7 @@ type ImageData = {
   type: "image/jpeg" | "image/png";
   width: number;
   height: number;
+  pixels: number;
 };
 
 const PAGE_SIZES = {
@@ -78,10 +88,57 @@ function canvasToBlob(
 }
 
 async function prepareImage(file: File): Promise<ImageData> {
+  const encodedDimensions =
+    await readEncodedImageDimensions(file);
+
+  if (
+    encodedDimensions.width > MAX_IMAGE_DIMENSION ||
+    encodedDimensions.height > MAX_IMAGE_DIMENSION
+  ) {
+    throw new Error(
+      `"${file.name}" exceeds the ${MAX_IMAGE_DIMENSION.toLocaleString()}-pixel width or height browser safety limit.`,
+    );
+  }
+
+  const encodedPixels =
+    encodedDimensions.width *
+    encodedDimensions.height;
+
+  if (
+    !Number.isSafeInteger(encodedPixels) ||
+    encodedPixels > MAX_IMAGE_PIXELS
+  ) {
+    throw new Error(
+      `"${file.name}" exceeds the ${MAX_IMAGE_PIXELS.toLocaleString()}-pixel browser safety limit.`,
+    );
+  }
+
   const image = await loadImage(file);
 
   if (image.naturalWidth <= 0 || image.naturalHeight <= 0) {
     throw new Error(`"${file.name}" has invalid image dimensions.`);
+  }
+
+  if (
+    image.naturalWidth > MAX_IMAGE_DIMENSION ||
+    image.naturalHeight > MAX_IMAGE_DIMENSION
+  ) {
+    throw new Error(
+      `"${file.name}" exceeds the ${MAX_IMAGE_DIMENSION.toLocaleString()}-pixel width or height browser safety limit.`,
+    );
+  }
+
+  const pixels =
+    image.naturalWidth *
+    image.naturalHeight;
+
+  if (
+    !Number.isSafeInteger(pixels) ||
+    pixels > MAX_IMAGE_PIXELS
+  ) {
+    throw new Error(
+      `"${file.name}" exceeds the ${MAX_IMAGE_PIXELS.toLocaleString()}-pixel browser safety limit.`,
+    );
   }
 
   const canvas = document.createElement("canvas");
@@ -94,7 +151,9 @@ async function prepareImage(file: File): Promise<ImageData> {
   canvas.width = image.naturalWidth;
   canvas.height = image.naturalHeight;
 
-  const shouldUseJpeg = file.type === "image/jpeg";
+  const shouldUseJpeg =
+    encodedDimensions.mimeType ===
+    "image/jpeg";
 
   if (shouldUseJpeg) {
     context.fillStyle = "#ffffff";
@@ -121,11 +180,15 @@ async function prepareImage(file: File): Promise<ImageData> {
     shouldUseJpeg ? 0.92 : undefined,
   );
 
+  canvas.width = 1;
+  canvas.height = 1;
+
   return {
     bytes: new Uint8Array(await blob.arrayBuffer()),
     type: outputType,
     width: image.naturalWidth,
     height: image.naturalHeight,
+    pixels,
   };
 }
 
@@ -220,6 +283,15 @@ export async function imagesToPdf(
     throw new Error("Please select at least one image.");
   }
 
+  if (
+    files.length >
+    MAX_IMAGE_TO_PDF_FILE_COUNT
+  ) {
+    throw new Error(
+      `Select no more than ${MAX_IMAGE_TO_PDF_FILE_COUNT} images.`,
+    );
+  }
+
   const invalidFile = files.find(
     (file) => !file.type.startsWith("image/"),
   );
@@ -228,15 +300,55 @@ export async function imagesToPdf(
     throw new Error(`"${invalidFile.name}" is not a valid image file.`);
   }
 
+  const oversizedFile = files.find(
+    (file) =>
+      file.size >
+      MAX_IMAGE_TO_PDF_FILE_SIZE_BYTES,
+  );
+
+  if (oversizedFile) {
+    throw new Error(
+      `"${oversizedFile.name}" exceeds the 15 MB browser safety limit.`,
+    );
+  }
+
+  const totalInputBytes = files.reduce(
+    (total, file) =>
+      total + file.size,
+    0,
+  );
+
+  if (
+    totalInputBytes >
+    MAX_IMAGE_TO_PDF_TOTAL_BYTES
+  ) {
+    throw new Error(
+      "The selected images exceed the 100 MB combined browser safety limit.",
+    );
+  }
+
   const pdfDocument = await PDFDocument.create();
   const margin = MARGIN_SIZES[options.margin];
 
   pdfDocument.setTitle("Images to PDF");
   pdfDocument.setCreator("ConverterHub");
   pdfDocument.setProducer("ConverterHub");
+  let totalImagePixels = 0;
 
   for (const file of files) {
     const imageData = await prepareImage(file);
+
+    totalImagePixels +=
+      imageData.pixels;
+
+    if (
+      totalImagePixels >
+      MAX_TOTAL_IMAGE_PIXELS
+    ) {
+      throw new Error(
+        `The selected images exceed the ${MAX_TOTAL_IMAGE_PIXELS.toLocaleString()}-pixel combined browser safety limit.`,
+      );
+    }
     const embeddedImage = await embedImage(
       pdfDocument,
       imageData,
@@ -271,14 +383,14 @@ export async function imagesToPdf(
   }
 
   const pdfBytes = await pdfDocument.save();
-const pdfBuffer = new Uint8Array(pdfBytes).buffer;
+  const pdfBuffer = new Uint8Array(pdfBytes).buffer;
 
-return new File(
-  [pdfBuffer],
-  createPdfFileName(options.fileName),
-  {
-    type: "application/pdf",
-    lastModified: Date.now(),
-  },
-);
+  return new File(
+    [pdfBuffer],
+    createPdfFileName(options.fileName),
+    {
+      type: "application/pdf",
+      lastModified: Date.now(),
+    },
+  );
 }

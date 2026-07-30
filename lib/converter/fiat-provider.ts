@@ -11,6 +11,12 @@ const PROVIDER_NAME = "ExchangeRate-API";
 const DEFAULT_API_BASE_URL =
   "https://v6.exchangerate-api.com/v6";
 
+const ALLOWED_API_HOSTNAMES = new Set([
+  "v6.exchangerate-api.com",
+]);
+
+const REQUIRED_API_PATHNAME = "/v6";
+
 const DEFAULT_TIMEOUT_MS = 10_000;
 
 const MIN_TIMEOUT_MS = 1_000;
@@ -29,23 +35,6 @@ type ExchangeRateApiSuccessResponse = {
   conversion_rate: number;
   conversion_result?: number;
 };
-
-type ExchangeRateApiErrorType =
-  | "unsupported-code"
-  | "malformed-request"
-  | "invalid-key"
-  | "inactive-account"
-  | "quota-reached"
-  | "unknown-code";
-
-type ExchangeRateApiErrorResponse = {
-  result: "error";
-  "error-type"?: ExchangeRateApiErrorType | string;
-};
-
-type ExchangeRateApiResponse =
-  | ExchangeRateApiSuccessResponse
-  | ExchangeRateApiErrorResponse;
 
 function getRequiredEnvironmentVariable(
   name: string,
@@ -72,7 +61,50 @@ function getApiBaseUrl(): string {
   const baseUrl =
     configuredUrl || DEFAULT_API_BASE_URL;
 
-  return baseUrl.replace(/\/+$/, "");
+  let parsedUrl: URL;
+
+  try {
+    parsedUrl = new URL(baseUrl);
+  } catch {
+    throw new CurrencyProviderError(
+      `The configured ${PROVIDER_NAME} API base URL is invalid.`,
+      "PROVIDER_ERROR",
+      {
+        provider: PROVIDER_NAME,
+      },
+    );
+  }
+
+  const normalizedPathname =
+    parsedUrl.pathname.replace(/\/+$/, "") ||
+    "/";
+
+  const isAllowed =
+    parsedUrl.protocol === "https:" &&
+    !parsedUrl.username &&
+    !parsedUrl.password &&
+    !parsedUrl.port &&
+    !parsedUrl.search &&
+    !parsedUrl.hash &&
+    ALLOWED_API_HOSTNAMES.has(
+      parsedUrl.hostname.toLowerCase(),
+    ) &&
+    normalizedPathname ===
+      REQUIRED_API_PATHNAME;
+
+  if (!isAllowed) {
+    throw new CurrencyProviderError(
+      `The configured ${PROVIDER_NAME} API base URL must use the official HTTPS endpoint.`,
+      "PROVIDER_ERROR",
+      {
+        provider: PROVIDER_NAME,
+      },
+    );
+  }
+
+  parsedUrl.pathname = normalizedPathname;
+
+  return parsedUrl.toString().replace(/\/$/, "");
 }
 
 function getConfiguredTimeoutMs(
@@ -434,6 +466,7 @@ export async function fetchFiatRate(
         Accept: "application/json",
       },
       cache: "no-store",
+      redirect: "error",
       signal: requestController.signal,
     });
 

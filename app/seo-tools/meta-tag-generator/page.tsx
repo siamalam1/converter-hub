@@ -7,9 +7,11 @@ import Link from "next/link";
 import {
   MetaTagGenerator,
 } from "@/components/meta-tag-generator";
+import { absoluteSiteUrl } from "@/lib/site-url";
 
-const PAGE_URL =
-  "https://converterhub.example.com/seo-tools/meta-tag-generator";
+const PAGE_URL = absoluteSiteUrl(
+  "/seo-tools/meta-tag-generator",
+);
 
 const PAGE_TITLE =
   "Free Meta Tag Generator and SEO Preview";

@@ -3,6 +3,9 @@ import type { Metadata } from "next";
 import WordToPdf from "@/components/word-to-pdf/WordToPdf";
 
 export const metadata: Metadata = {
+  alternates: {
+    canonical: "/pdf-tools/word-to-pdf",
+  },
   title: "Word to PDF — Convert DOCX Documents to PDF",
   description:
     "Convert DOCX Word documents into PDF files directly in your browser. Choose the page size, orientation, and margins before downloading.",

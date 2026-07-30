@@ -3,6 +3,9 @@ import type { Metadata } from "next";
 import PdfSplit from "@/components/pdf-split/PdfSplit";
 
 export const metadata: Metadata = {
+  alternates: {
+    canonical: "/pdf-tools/pdf-split",
+  },
   title: "Split PDF — Extract Pages from a PDF",
   description:
     "Split a PDF into individual pages, extract a page range, or select specific pages directly in your browser.",

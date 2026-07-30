@@ -1,4 +1,10 @@
 import { PDFDocument } from "pdf-lib";
+import {
+  assertPdfFileSize,
+  assertPdfPageCount,
+  MAX_MERGED_PDF_TOTAL_BYTES,
+  MAX_PDF_PAGE_COUNT,
+} from "@/lib/pdf/pdf-limits";
 
 export type MergePdfsOptions = {
   fileName?: string;
@@ -34,6 +40,23 @@ export async function mergePdfs(
     throw new Error(`"${invalidFile.name}" is not a valid PDF file.`);
   }
 
+  files.forEach(assertPdfFileSize);
+
+  const totalInputBytes = files.reduce(
+    (total, file) =>
+      total + file.size,
+    0,
+  );
+
+  if (
+    totalInputBytes >
+    MAX_MERGED_PDF_TOTAL_BYTES
+  ) {
+    throw new Error(
+      "Selected PDFs exceed the 150 MB combined browser safety limit.",
+    );
+  }
+
   const mergedDocument = await PDFDocument.create();
 
   mergedDocument.setTitle("Merged PDF");
@@ -51,8 +74,19 @@ export async function mergePdfs(
 
       const pageIndices = sourceDocument.getPageIndices();
 
-      if (pageIndices.length === 0) {
-        throw new Error(`"${file.name}" does not contain any pages.`);
+      assertPdfPageCount(
+        file.name,
+        pageIndices.length,
+      );
+
+      if (
+        mergedDocument.getPageCount() +
+          pageIndices.length >
+        MAX_PDF_PAGE_COUNT
+      ) {
+        throw new Error(
+          `"${file.name}" would make the merged PDF exceed the ${MAX_PDF_PAGE_COUNT}-page browser safety limit.`,
+        );
       }
 
       const copiedPages = await mergedDocument.copyPages(

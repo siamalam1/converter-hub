@@ -3,6 +3,9 @@ import type { Metadata } from "next";
 import PdfToWord from "@/components/pdf-to-word/PdfToWord";
 
 export const metadata: Metadata = {
+  alternates: {
+    canonical: "/pdf-tools/pdf-to-word",
+  },
   title: "PDF to Word — Convert PDF to Editable DOCX",
   description:
     "Convert selectable PDF text into an editable Word document directly in your browser. Preserve page breaks, organize paragraphs, and download the generated DOCX file.",

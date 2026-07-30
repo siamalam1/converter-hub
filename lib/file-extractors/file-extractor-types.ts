@@ -86,9 +86,12 @@ export type FileExtractorProgressCallback = (
   progress?: number,
 ) => void;
 
+export type SupportedOcrLanguage =
+  "eng";
+
 export type FileExtractionOptions = {
   onProgress?: FileExtractorProgressCallback;
-  ocrLanguage?: string;
+  ocrLanguage?: SupportedOcrLanguage;
   preserveLineBreaks?: boolean;
 };
 

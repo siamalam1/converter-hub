@@ -3,6 +3,9 @@ import type { Metadata } from "next";
 import BarcodeGenerator from "@/components/barcode-generator/BarcodeGenerator";
 
 export const metadata: Metadata = {
+  alternates: {
+    canonical: "/qr-tools/barcode-generator",
+  },
   title: "Barcode Generator — Create Custom Barcode Images",
   description:
     "Generate custom Code 128, Code 39, EAN, UPC, ITF-14, MSI, and Pharmacode barcode images. Adjust dimensions, labels, margins, and colors before downloading the PNG file.",

@@ -535,6 +535,7 @@ export default function JsonTreeNode({
   return (
     <li
       role="treeitem"
+      aria-selected={isSearchMatch}
       aria-expanded={
         isExpandable
           ? isExpanded

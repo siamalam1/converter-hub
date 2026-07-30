@@ -3,7 +3,7 @@ import {
   getDocument,
   type PDFDocumentLoadingTask,
   type PDFDocumentProxy,
-} from "pdfjs-dist";
+} from "pdfjs-dist/legacy/build/pdf.mjs";
 
 import PptxGenJS from "pptxgenjs";
 
@@ -12,9 +12,14 @@ import type {
   PdfPptRenderQuality,
   PdfPptSlideLayout,
 } from "@/components/pdf-to-powerpoint/ConversionOptions";
+import {
+  assertPdfFileSize,
+  assertPdfPageCount,
+  getSafeRenderPixelTotal,
+} from "@/lib/pdf/pdf-limits";
 
 GlobalWorkerOptions.workerSrc = new URL(
-  "pdfjs-dist/build/pdf.worker.min.mjs",
+  "pdfjs-dist/legacy/build/pdf.worker.min.mjs",
   import.meta.url,
 ).toString();
 
@@ -240,6 +245,8 @@ export async function getPdfPageCount(
     throw new Error(`"${file.name}" is empty.`);
   }
 
+  assertPdfFileSize(file);
+
   let loadingTask: PDFDocumentLoadingTask | null = null;
 
   try {
@@ -249,11 +256,10 @@ export async function getPdfPageCount(
 
     const pageCount = loadedPdf.pdfDocument.numPages;
 
-    if (pageCount <= 0) {
-      throw new Error(
-        `"${file.name}" does not contain any pages.`,
-      );
-    }
+    assertPdfPageCount(
+      file.name,
+      pageCount,
+    );
 
     return pageCount;
   } catch (error) {
@@ -277,6 +283,8 @@ export async function convertPdfToPowerPoint(
     throw new Error(`"${file.name}" is empty.`);
   }
 
+  assertPdfFileSize(file);
+
   const renderingScale = getRenderingScale(
     options.renderQuality,
   );
@@ -295,11 +303,10 @@ export async function convertPdfToPowerPoint(
     const { pdfDocument } = loadedPdf;
     const totalPages = pdfDocument.numPages;
 
-    if (totalPages <= 0) {
-      throw new Error(
-        `"${file.name}" does not contain any pages.`,
-      );
-    }
+    assertPdfPageCount(
+      file.name,
+      totalPages,
+    );
 
     const presentation = new PptxGenJS();
 
@@ -318,6 +325,7 @@ export async function convertPdfToPowerPoint(
     
 
     options.onProgress?.(0, totalPages);
+    let totalRenderedPixels = 0;
 
     for (
       let pageNumber = 1;
@@ -330,6 +338,14 @@ export async function convertPdfToPowerPoint(
         const viewport = page.getViewport({
           scale: renderingScale,
         });
+
+        totalRenderedPixels =
+          getSafeRenderPixelTotal(
+            file.name,
+            viewport.width,
+            viewport.height,
+            totalRenderedPixels,
+          );
 
         const canvas = document.createElement("canvas");
 

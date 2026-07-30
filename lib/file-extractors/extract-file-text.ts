@@ -40,6 +40,7 @@ import type {
   FileExtractionOptions,
   FileExtractionResult,
 } from "@/lib/file-extractors/file-extractor-types";
+import { WORD_COUNTER_MAX_TEXT_LENGTH } from "@/lib/text/word-counter-constants";
 
 export class FileTextExtractionError extends Error {
   readonly code: FileExtractionError["code"];
@@ -217,11 +218,25 @@ export async function extractFileText(
     const detectedType =
       validateFile(file);
 
-    return await dispatchFileExtraction(
+    const result = await dispatchFileExtraction(
       file,
       detectedType,
       options,
     );
+
+    if (
+      result.text.length >
+      WORD_COUNTER_MAX_TEXT_LENGTH
+    ) {
+      throw createFileTextExtractionError({
+        code: "FILE_TOO_LARGE",
+        message:
+          "The extracted text is too large to analyse safely.",
+        details: `The text limit is ${WORD_COUNTER_MAX_TEXT_LENGTH.toLocaleString()} characters.`,
+      });
+    }
+
+    return result;
   } catch (error) {
     throw resolveExtractionError(
       error,

@@ -4,6 +4,9 @@ import Link from "next/link";
 import CurrencyConverter from "@/components/currency-converter/CurrencyConverter";
 
 export const metadata: Metadata = {
+  alternates: {
+    canonical: "/converter/currency-converter",
+  },
   title: "Currency Converter - Fiat and Crypto Exchange Rates",
   description:
     "Convert fiat currencies and cryptocurrencies using the latest available exchange rates. Compare USD, BDT, EUR, GBP, Bitcoin, Ethereum, and other supported assets.",

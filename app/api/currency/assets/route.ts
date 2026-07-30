@@ -9,6 +9,11 @@ import {
 } from "@/lib/converter/currency-cache";
 
 import {
+  consumeCurrencyApiRateLimit,
+  createRateLimitHeaders,
+} from "@/lib/converter/currency-api-rate-limit";
+
+import {
   fetchCryptoAssets,
 } from "@/lib/converter/crypto-provider";
 
@@ -213,6 +218,7 @@ function parseAssetQuery(
 function createErrorResponse(
   error: CurrencyApiError,
   status: number,
+  additionalHeaders: HeadersInit = {},
 ): NextResponse<CurrencyAssetSearchResponse> {
   return NextResponse.json(
     {
@@ -223,6 +229,9 @@ function createErrorResponse(
       status,
       headers: {
         "Cache-Control": "no-store",
+        ...Object.fromEntries(
+          new Headers(additionalHeaders),
+        ),
       },
     },
   );
@@ -370,6 +379,27 @@ export async function GET(
 ): Promise<
   NextResponse<CurrencyAssetSearchResponse>
 > {
+  const rateLimit =
+    consumeCurrencyApiRateLimit(request);
+
+  if (!rateLimit.allowed) {
+    return createErrorResponse(
+      {
+        code: "RATE_LIMITED",
+        message:
+          "Too many currency requests were received.",
+        details:
+          rateLimit.scope === "global"
+            ? "The currency service is temporarily busy. Try again shortly."
+            : "Wait before loading the currency list again.",
+        retryAfterSeconds:
+          rateLimit.retryAfterSeconds,
+      },
+      429,
+      createRateLimitHeaders(rateLimit),
+    );
+  }
+
   const parsedQuery =
     parseAssetQuery(request);
 

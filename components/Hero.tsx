@@ -1,15 +1,74 @@
+"use client";
+
 import Link from "next/link";
+import { useMemo, useState } from "react";
+
+import { converterTools } from "@/data/converter-tools";
+import { imageTools } from "@/data/image-tools";
+import { pdfTools } from "@/data/pdf-tools";
+import { qrTools } from "@/data/qr-tools";
+import { seoTools } from "@/data/seo-tools";
+import { textTools } from "@/data/text-tools";
+import { TOOL_CATEGORY_COUNT } from "@/data/tool-counts";
 
 const popularTools = [
-  "Image Compressor",
-  "PDF Merge",
-  "QR Generator",
-  "Password Generator",
-  "JSON Formatter",
-  "Meta Tag Generator",
+  {
+    title: "Image Compressor",
+    href: "/image-tools/image-compressor",
+  },
+  {
+    title: "PDF Merge",
+    href: "/pdf-tools/pdf-merge",
+  },
+  {
+    title: "QR Generator",
+    href: "/qr-tools/qr-code-generator",
+  },
+  {
+    title: "Password Generator",
+    href: "/text-tools/password-generator",
+  },
+  {
+    title: "JSON Formatter",
+    href: "/text-tools/json-formatter",
+  },
+  {
+    title: "Meta Tag Generator",
+    href: "/seo-tools/meta-tag-generator",
+  },
+] as const;
+
+const searchableTools = [
+  ...imageTools,
+  ...pdfTools,
+  ...qrTools,
+  ...converterTools,
+  ...textTools,
+  ...seoTools,
 ];
 
 export default function Hero() {
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const normalizedSearchQuery = searchQuery.trim().toLocaleLowerCase();
+
+  const searchResults = useMemo(() => {
+    if (!normalizedSearchQuery) {
+      return [];
+    }
+
+    return searchableTools
+      .filter((tool) => {
+        const searchableText =
+          `${tool.title} ${tool.description}`.toLocaleLowerCase();
+
+        return searchableText.includes(normalizedSearchQuery);
+      })
+      .slice(0, 6);
+  }, [normalizedSearchQuery]);
+
+  const isShowingSearchResults = normalizedSearchQuery.length > 0;
+
   return (
     <section className="relative overflow-hidden bg-gradient-to-br from-blue-50 via-white to-indigo-100">
       <div className="mx-auto grid max-w-7xl items-center gap-16 px-6 py-20 lg:grid-cols-2">
@@ -19,7 +78,7 @@ export default function Hero() {
         <div>
 
           <span className="inline-flex items-center rounded-full bg-blue-100 px-4 py-2 text-sm font-semibold text-blue-700">
-            ✨ 100+ Free Online Tools
+            ✨ {searchableTools.length} Free Online Tools
           </span>
 
           <h1 className="mt-8 text-5xl font-extrabold leading-tight tracking-tight text-gray-900 md:text-6xl">
@@ -39,20 +98,84 @@ export default function Hero() {
 
           {/* Search */}
 
-          <div className="mt-10">
+          <div
+            role="search"
+            aria-label="Search ConverterHub tools"
+            className="relative mt-10"
+          >
+            <label
+              htmlFor="home-tool-search"
+              className="sr-only"
+            >
+              Search ConverterHub tools
+            </label>
+
             <div className="flex h-14 items-center rounded-2xl border border-gray-200 bg-white px-5 shadow-lg">
 
-              <span className="mr-3 text-xl">
+              <span
+                aria-hidden="true"
+                className="mr-3 text-xl"
+              >
                 🔍
               </span>
 
               <input
-                type="text"
-                placeholder="Search 100+ tools..."
+                id="home-tool-search"
+                type="search"
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+                placeholder="Search tools..."
+                autoComplete="off"
+                aria-controls="home-tool-search-results"
+                aria-describedby="home-tool-search-status"
                 className="w-full bg-transparent text-gray-700 outline-none placeholder:text-gray-400"
               />
 
             </div>
+
+            <p
+              id="home-tool-search-status"
+              aria-live="polite"
+              className="sr-only"
+            >
+              {isShowingSearchResults
+                ? `${searchResults.length} matching ${
+                    searchResults.length === 1 ? "tool" : "tools"
+                  } found.`
+                : "Enter a tool name or description to search."}
+            </p>
+
+            {isShowingSearchResults && (
+              <div
+                id="home-tool-search-results"
+                className="absolute inset-x-0 top-full z-20 mt-2 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xl"
+              >
+                {searchResults.length > 0 ? (
+                  <ul className="divide-y divide-gray-100">
+                    {searchResults.map((tool) => (
+                      <li key={tool.href}>
+                        <Link
+                          href={tool.href}
+                          className="block px-5 py-4 transition hover:bg-blue-50 focus-visible:bg-blue-50 focus-visible:outline-none"
+                        >
+                          <span className="block font-semibold text-gray-900">
+                            {tool.title}
+                          </span>
+
+                          <span className="mt-1 block text-sm text-gray-600">
+                            {tool.description}
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="px-5 py-4 text-sm text-gray-600">
+                    No matching tools found. Try a different keyword.
+                  </p>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Popular Tools */}
@@ -66,12 +189,13 @@ export default function Hero() {
             <div className="flex flex-wrap gap-3">
 
               {popularTools.map((tool) => (
-                <span
-                  key={tool}
+                <Link
+                  key={tool.href}
+                  href={tool.href}
                   className="rounded-full border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm transition hover:border-blue-500 hover:text-blue-600"
                 >
-                  {tool}
-                </span>
+                  {tool.title}
+                </Link>
               ))}
 
             </div>
@@ -134,7 +258,7 @@ export default function Hero() {
                 </p>
 
                 <h4 className="mt-2 text-3xl font-bold text-blue-700">
-                  100+
+                  {searchableTools.length}
                 </h4>
               </div>
 
@@ -214,41 +338,41 @@ export default function Hero() {
 
           <div>
             <h3 className="text-4xl font-extrabold text-blue-600">
-              100+
+              {searchableTools.length}
             </h3>
 
             <p className="mt-2 text-gray-600">
-              Online Tools
+              Available Tools
             </p>
           </div>
 
           <div>
             <h3 className="text-4xl font-extrabold text-blue-600">
-              1M+
+              {TOOL_CATEGORY_COUNT}
             </h3>
 
             <p className="mt-2 text-gray-600">
-              Files Processed
+              Tool Categories
             </p>
           </div>
 
           <div>
             <h3 className="text-4xl font-extrabold text-blue-600">
-              99.9%
+              Local
             </h3>
 
             <p className="mt-2 text-gray-600">
-              Uptime
+              File Processing
             </p>
           </div>
 
           <div>
             <h3 className="text-4xl font-extrabold text-blue-600">
-              24/7
+              No
             </h3>
 
             <p className="mt-2 text-gray-600">
-              Free Access
+              Account Required
             </p>
           </div>
 
@@ -257,4 +381,4 @@ export default function Hero() {
 
     </section>
   );
-} 
+}

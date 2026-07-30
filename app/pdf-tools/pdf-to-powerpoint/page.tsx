@@ -3,6 +3,9 @@ import type { Metadata } from "next";
 import PdfToPowerPoint from "@/components/pdf-to-powerpoint/PdfToPowerPoint";
 
 export const metadata: Metadata = {
+  alternates: {
+    canonical: "/pdf-tools/pdf-to-powerpoint",
+  },
   title: "PDF to PowerPoint — Convert PDF Pages to PPTX Slides",
   description:
     "Convert every PDF page into a PowerPoint slide directly in your browser. Choose the slide layout, rendering quality, and page fitting before downloading the PPTX file.",

@@ -3,6 +3,9 @@ import type { Metadata } from "next";
 import PdfToJpg from "@/components/pdf-to-jpg/PdfToJpg";
 
 export const metadata: Metadata = {
+  alternates: {
+    canonical: "/pdf-tools/pdf-to-jpg",
+  },
   title: "PDF to JPG — Convert PDF Pages to Images",
   description:
     "Convert every page of a PDF into high-quality JPG images directly in your browser. Adjust image quality and rendering resolution before downloading.",

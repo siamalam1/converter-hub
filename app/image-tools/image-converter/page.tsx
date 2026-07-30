@@ -3,6 +3,9 @@ import type { Metadata } from "next";
 import ImageConverter from "@/components/image-converter/ImageConverter";
 
 export const metadata: Metadata = {
+  alternates: {
+    canonical: "/image-tools/image-converter",
+  },
   title: "Image Converter — Convert JPG, PNG, WebP & AVIF",
   description:
     "Convert images between JPG, PNG, WebP, and AVIF formats directly in your browser. Choose your preferred output format and quality.",

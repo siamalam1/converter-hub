@@ -7,9 +7,11 @@ import Link from "next/link";
 import {
   SlugGenerator,
 } from "@/components/slug-generator";
+import { absoluteSiteUrl } from "@/lib/site-url";
 
-const PAGE_URL =
-  "https://converterhub.example.com/seo-tools/slug-generator";
+const PAGE_URL = absoluteSiteUrl(
+  "/seo-tools/slug-generator",
+);
 
 const PAGE_TITLE =
   "Free SEO Slug Generator";

@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/navbar/Navbar";
 import Footer from "@/components/Footer";
+import { getSiteUrl } from "@/lib/site-url";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -15,8 +16,11 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: getSiteUrl(),
   title: "ConverterHub",
   description: "All-in-One Online Tools Platform",
+  applicationName: "ConverterHub",
+  manifest: "/manifest.webmanifest",
 };
 
 export default function RootLayout({
@@ -32,9 +36,9 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col">
         <Navbar />
 
-        <main className="flex-1">
+        <div className="flex-1">
           {children}
-        </main>
+        </div>
 
         <Footer />
       </body>

@@ -45,6 +45,19 @@ export const textTools: Tool[] =
     },
     {
       title:
+        "Character Counter",
+
+      description:
+        "Count visible characters, characters without whitespace, words, and lines as you type.",
+
+      href:
+        "/text-tools/character-counter",
+
+      emoji:
+        "🔢",
+    },
+    {
+      title:
         "Remove Duplicate Lines",
 
       description:

@@ -197,7 +197,9 @@ export default function PdfOptions({
         <p className="text-sm leading-6 text-amber-900">
           Complex Word layouts, floating elements, advanced tables,
           custom fonts, and exact Word pagination may not be preserved
-          perfectly in the generated PDF.
+          perfectly in the generated PDF. The current PDF engine
+          supports Latin-based WinAnsi text and reports an error for
+          unsupported scripts instead of replacing characters.
         </p>
       </div>
     </section>

@@ -10,12 +10,15 @@ import {
 
 import { DownloadButton } from "@/components/shared/image";
 import { mergePdfs } from "@/lib/pdf/merge-pdfs";
+import {
+  MAX_MERGED_PDF_TOTAL_BYTES,
+  MAX_PDF_FILE_SIZE_BYTES,
+} from "@/lib/pdf/pdf-limits";
 
 import MergePdfButton from "./MergePdfButton";
 import PdfList from "./PdfList";
 
-const MAX_FILE_SIZE = 100 * 1024 * 1024;
-const MAX_PDF_COUNT = 25;
+const MAX_PDF_COUNT = 10;
 
 function createFileIdentity(file: File): string {
   return `${file.name}-${file.size}-${file.lastModified}`;
@@ -42,10 +45,10 @@ function validateFiles(files: File[]): {
       };
     }
 
-    if (file.size > MAX_FILE_SIZE) {
+    if (file.size > MAX_PDF_FILE_SIZE_BYTES) {
       return {
         validFiles: [],
-        error: `"${file.name}" is larger than 100 MB.`,
+        error: `"${file.name}" is larger than 50 MB.`,
       };
     }
 
@@ -101,6 +104,24 @@ export default function PdfMerge() {
         setError(`You can add a maximum of ${MAX_PDF_COUNT} PDF files.`);
 
         return nextFiles.slice(0, MAX_PDF_COUNT);
+      }
+
+      const totalBytes =
+        nextFiles.reduce(
+          (total, file) =>
+            total + file.size,
+          0,
+        );
+
+      if (
+        totalBytes >
+        MAX_MERGED_PDF_TOTAL_BYTES
+      ) {
+        setError(
+          "Selected PDFs cannot exceed 150 MB in total.",
+        );
+
+        return currentFiles;
       }
 
       setError("");
@@ -246,6 +267,7 @@ export default function PdfMerge() {
           multiple
           onChange={handleFileInputChange}
           disabled={isMerging}
+          aria-label="Select PDF files to merge"
           className="sr-only"
         />
 
@@ -283,7 +305,7 @@ export default function PdfMerge() {
           </button>
 
           <p className="mt-3 text-xs text-gray-500">
-            PDF files only · Maximum 100 MB each · Up to {MAX_PDF_COUNT} files
+            PDF files only · Maximum 50 MB each · Up to {MAX_PDF_COUNT} files and 150 MB total
           </p>
         </div>
 

@@ -58,7 +58,6 @@ const TEXT_NODE = 3;
 const CDATA_SECTION_NODE = 4;
 const PROCESSING_INSTRUCTION_NODE = 7;
 const COMMENT_NODE = 8;
-const DOCUMENT_NODE = 9;
 const DOCUMENT_TYPE_NODE = 10;
 
 function getIndentation(

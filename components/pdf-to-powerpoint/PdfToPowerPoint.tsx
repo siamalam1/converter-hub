@@ -14,6 +14,9 @@ import {
   getPdfPageCount,
   type PdfToPowerPointResult,
 } from "@/lib/pdf/pdf-to-powerpoint";
+import {
+  MAX_PDF_FILE_SIZE_BYTES,
+} from "@/lib/pdf/pdf-limits";
 
 import ConversionOptions, {
   type PdfPptFitMode,
@@ -21,8 +24,6 @@ import ConversionOptions, {
   type PdfPptSlideLayout,
 } from "./ConversionOptions";
 import ConvertPdfButton from "./ConvertPdfButton";
-
-const MAX_FILE_SIZE = 100 * 1024 * 1024;
 
 function isPdfFile(file: File): boolean {
   return (
@@ -85,8 +86,8 @@ export default function PdfToPowerPoint() {
       return;
     }
 
-    if (file.size > MAX_FILE_SIZE) {
-      setError(`"${file.name}" is larger than 100 MB.`);
+    if (file.size > MAX_PDF_FILE_SIZE_BYTES) {
+      setError(`"${file.name}" is larger than 50 MB.`);
       return;
     }
 
@@ -282,6 +283,7 @@ export default function PdfToPowerPoint() {
           accept="application/pdf,.pdf"
           onChange={handleFileInputChange}
           disabled={isBusy}
+          aria-label="Select a PDF to convert to PowerPoint"
           className="sr-only"
         />
 
@@ -323,7 +325,7 @@ export default function PdfToPowerPoint() {
           </button>
 
           <p className="mt-3 text-xs text-gray-500">
-            PDF files only · Maximum 100 MB
+            PDF files only · Maximum 50 MB · Up to 200 pages
           </p>
         </div>
 

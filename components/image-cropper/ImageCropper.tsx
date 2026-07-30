@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 
 import {
   DownloadButton,
@@ -15,6 +15,8 @@ import CropButton from "./CropButton";
 import type { CropRect } from "./CropBox";
 
 export default function ImageCropper() {
+  const operationIdRef = useRef(0);
+
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [croppedFile, setCroppedFile] = useState<File | null>(null);
   const [crop, setCrop] = useState<CropRect | null>(null);
@@ -22,14 +24,19 @@ export default function ImageCropper() {
   const [error, setError] = useState("");
 
   const handleFileSelect = useCallback((file: File) => {
+    operationIdRef.current += 1;
     setSelectedFile(file);
     setCroppedFile(null);
     setCrop(null);
     setError("");
+    setIsCropping(false);
   }, []);
 
   const handleCropChange = useCallback((nextCrop: CropRect) => {
+    operationIdRef.current += 1;
     setCrop(nextCrop);
+    setCroppedFile(null);
+    setError("");
   }, []);
 
   const handleCrop = async () => {
@@ -38,6 +45,9 @@ export default function ImageCropper() {
       return;
     }
 
+    const requestId = operationIdRef.current + 1;
+    operationIdRef.current = requestId;
+
     try {
       setIsCropping(true);
       setError("");
@@ -45,9 +55,15 @@ export default function ImageCropper() {
 
       const result = await cropImage(selectedFile, crop);
 
+      if (operationIdRef.current !== requestId) {
+        return;
+      }
+
       setCroppedFile(result);
     } catch (cropError) {
-      console.error("Image crop failed:", cropError);
+      if (operationIdRef.current !== requestId) {
+        return;
+      }
 
       setError(
         cropError instanceof Error
@@ -55,20 +71,27 @@ export default function ImageCropper() {
           : "Unable to crop the image.",
       );
     } finally {
-      setIsCropping(false);
+      if (operationIdRef.current === requestId) {
+        setIsCropping(false);
+      }
     }
   };
 
   return (
     <section className="mx-auto max-w-5xl px-6 py-12">
       <div className="space-y-8">
-        <UploadZone onSelectFile={handleFileSelect} />
+        <UploadZone
+          onSelectFile={handleFileSelect}
+          disabled={isCropping}
+        />
 
         {selectedFile && (
           <>
             <CropArea
+              key={`${selectedFile.name}-${selectedFile.size}-${selectedFile.lastModified}`}
               file={selectedFile}
               onCropChange={handleCropChange}
+              disabled={isCropping}
             />
 
             <div className="flex justify-center">

@@ -4,6 +4,9 @@ import Link from "next/link";
 import TextCaseConverter from "@/components/text-case-converter/TextCaseConverter";
 
 export const metadata: Metadata = {
+  alternates: {
+    canonical: "/text-tools/text-case-converter",
+  },
   title: "Text Case Converter",
   description:
     "Convert text to uppercase, lowercase, title case, sentence case, camelCase, PascalCase, snake_case, kebab-case, CONSTANT_CASE, and more.",

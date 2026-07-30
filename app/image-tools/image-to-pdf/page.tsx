@@ -3,6 +3,9 @@ import type { Metadata } from "next";
 import ImageToPdf from "@/components/image-to-pdf/ImageToPdf";
 
 export const metadata: Metadata = {
+  alternates: {
+    canonical: "/image-tools/image-to-pdf",
+  },
   title: "Image to PDF — Convert JPG, PNG & WebP to PDF",
   description:
     "Convert one or multiple images into a PDF directly in your browser. Reorder pages and customize the page size, orientation, and margins.",

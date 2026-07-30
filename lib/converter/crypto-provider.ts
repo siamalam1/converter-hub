@@ -13,6 +13,17 @@ const PROVIDER_NAME = "CoinGecko";
 const DEFAULT_API_BASE_URL =
   "https://api.coingecko.com/api/v3";
 
+const ALLOWED_API_HOSTNAMES = new Set([
+  "api.coingecko.com",
+]);
+
+const REQUIRED_API_PATHNAME = "/api/v3";
+
+const ALLOWED_ICON_HOSTNAMES = new Set([
+  "assets.coingecko.com",
+  "coin-images.coingecko.com",
+]);
+
 const DEFAULT_TIMEOUT_MS = 10_000;
 const MIN_TIMEOUT_MS = 1_000;
 const MAX_TIMEOUT_MS = 30_000;
@@ -34,11 +45,6 @@ type CoinGeckoSimplePriceRecord = {
 
   last_updated_at?: number | null;
 };
-
-type CoinGeckoSimplePriceResponse = Record<
-  string,
-  CoinGeckoSimplePriceRecord
->;
 
 type CoinGeckoMarketAsset = {
   id: string;
@@ -68,14 +74,6 @@ type CoinGeckoMarketAsset = {
   last_updated?: string | null;
 };
 
-type CoinGeckoErrorResponse = {
-  error?: string;
-  status?: {
-    error_code?: number;
-    error_message?: string;
-  };
-};
-
 type RequestController = {
   signal: AbortSignal;
   cleanup: () => void;
@@ -96,7 +94,50 @@ function getApiBaseUrl(): string {
   const baseUrl =
     configuredBaseUrl || DEFAULT_API_BASE_URL;
 
-  return baseUrl.replace(/\/+$/, "");
+  let parsedUrl: URL;
+
+  try {
+    parsedUrl = new URL(baseUrl);
+  } catch {
+    throw new CurrencyProviderError(
+      `The configured ${PROVIDER_NAME} API base URL is invalid.`,
+      "PROVIDER_ERROR",
+      {
+        provider: PROVIDER_NAME,
+      },
+    );
+  }
+
+  const normalizedPathname =
+    parsedUrl.pathname.replace(/\/+$/, "") ||
+    "/";
+
+  const isAllowed =
+    parsedUrl.protocol === "https:" &&
+    !parsedUrl.username &&
+    !parsedUrl.password &&
+    !parsedUrl.port &&
+    !parsedUrl.search &&
+    !parsedUrl.hash &&
+    ALLOWED_API_HOSTNAMES.has(
+      parsedUrl.hostname.toLowerCase(),
+    ) &&
+    normalizedPathname ===
+      REQUIRED_API_PATHNAME;
+
+  if (!isAllowed) {
+    throw new CurrencyProviderError(
+      `The configured ${PROVIDER_NAME} API base URL must use the official HTTPS endpoint.`,
+      "PROVIDER_ERROR",
+      {
+        provider: PROVIDER_NAME,
+      },
+    );
+  }
+
+  parsedUrl.pathname = normalizedPathname;
+
+  return parsedUrl.toString().replace(/\/$/, "");
 }
 
 function getOptionalApiKey(): string | undefined {
@@ -612,6 +653,37 @@ function isLikelyStablecoin(
   );
 }
 
+function normalizeIconUrl(
+  value: string | null | undefined,
+): string | undefined {
+  const normalizedValue = value?.trim();
+
+  if (!normalizedValue) {
+    return undefined;
+  }
+
+  let parsedUrl: URL;
+
+  try {
+    parsedUrl = new URL(normalizedValue);
+  } catch {
+    return undefined;
+  }
+
+  const isAllowed =
+    parsedUrl.protocol === "https:" &&
+    !parsedUrl.username &&
+    !parsedUrl.password &&
+    !parsedUrl.port &&
+    ALLOWED_ICON_HOSTNAMES.has(
+      parsedUrl.hostname.toLowerCase(),
+    );
+
+  return isAllowed
+    ? parsedUrl.toString()
+    : undefined;
+}
+
 function normalizeMarketAsset(
   asset: CoinGeckoMarketAsset,
 ): CurrencyAsset {
@@ -623,11 +695,9 @@ function normalizeMarketAsset(
     name: asset.name.trim(),
     symbol,
     type: "crypto",
-    iconUrl:
-      typeof asset.image === "string" &&
-      asset.image.trim()
-        ? asset.image.trim()
-        : undefined,
+    iconUrl: normalizeIconUrl(
+      asset.image,
+    ),
     isStablecoin: isLikelyStablecoin(
       asset.id,
       asset.symbol,
@@ -681,6 +751,7 @@ async function performCoinGeckoRequest(
       method: "GET",
       headers: getRequestHeaders(),
       cache: "no-store",
+      redirect: "error",
       signal: requestController.signal,
     });
 

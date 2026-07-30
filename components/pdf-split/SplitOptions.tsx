@@ -1,5 +1,7 @@
 "use client";
 
+import { MAX_SPLIT_PDF_OUTPUT_FILES } from "@/lib/pdf/pdf-limits";
+
 export type PdfSplitMode =
   | "every-page"
   | "page-range"
@@ -24,7 +26,7 @@ const SPLIT_MODE_OPTIONS: {
   {
     value: "every-page",
     label: "Every page",
-    description: "Create one PDF file for each page.",
+    description: `Create one PDF per page (up to ${MAX_SPLIT_PDF_OUTPUT_FILES} pages).`,
   },
   {
     value: "page-range",
@@ -75,6 +77,10 @@ export default function SplitOptions({
           <div className="mt-3 grid gap-3">
             {SPLIT_MODE_OPTIONS.map((option) => {
               const isSelected = mode === option.value;
+              const exceedsEveryPageLimit =
+                option.value === "every-page" &&
+                totalPages >
+                  MAX_SPLIT_PDF_OUTPUT_FILES;
 
               return (
                 <button
@@ -82,7 +88,7 @@ export default function SplitOptions({
                   type="button"
                   onClick={() => onModeChange(option.value)}
                   aria-pressed={isSelected}
-                  disabled={disabled}
+                  disabled={disabled || exceedsEveryPageLimit}
                   className={`rounded-xl border px-4 py-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${
                     isSelected
                       ? "border-blue-600 bg-blue-50 text-blue-700"
@@ -94,7 +100,9 @@ export default function SplitOptions({
                   </span>
 
                   <span className="mt-1 block text-sm opacity-80">
-                    {option.description}
+                    {exceedsEveryPageLimit
+                      ? `Unavailable for this document because it has more than ${MAX_SPLIT_PDF_OUTPUT_FILES} pages.`
+                      : option.description}
                   </span>
                 </button>
               );

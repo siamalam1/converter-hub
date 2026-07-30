@@ -74,7 +74,7 @@ export default function SitemapPresetSelector({
       </div>
 
       <div
-        role="list"
+        role="group"
         aria-label="Sitemap presets"
         className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
       >
@@ -88,7 +88,6 @@ export default function SitemapPresetSelector({
               <button
                 key={preset.id}
                 type="button"
-                role="listitem"
                 aria-pressed={
                   isSelected
                 }

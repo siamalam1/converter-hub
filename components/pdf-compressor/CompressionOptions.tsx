@@ -1,6 +1,8 @@
 "use client";
 
-export type PdfCompressionLevel = "low" | "medium" | "high";
+export type PdfCompressionLevel =
+  | "preserve-metadata"
+  | "remove-metadata";
 
 type CompressionOptionsProps = {
   level: PdfCompressionLevel;
@@ -15,23 +17,17 @@ const COMPRESSION_OPTIONS: {
   recommendation?: string;
 }[] = [
   {
-    value: "low",
-    label: "Low compression",
+    value: "preserve-metadata",
+    label: "Preserve document metadata",
     description:
-      "Preserves the original PDF as closely as possible while applying basic cleanup.",
+      "Rewrites the PDF with object streams while keeping its title, author, subject, and keywords.",
   },
   {
-    value: "medium",
-    label: "Balanced",
+    value: "remove-metadata",
+    label: "Remove document metadata",
     description:
-      "Applies stronger optimization while keeping good compatibility and quality.",
+      "Also removes common descriptive metadata for privacy and potentially modest additional savings.",
     recommendation: "Recommended",
-  },
-  {
-    value: "high",
-    label: "High compression",
-    description:
-      "Uses the strongest available browser-side optimization to reduce file size.",
   },
 ];
 
@@ -50,11 +46,11 @@ export default function CompressionOptions({
           id="pdf-compression-options-heading"
           className="text-lg font-semibold text-gray-900"
         >
-          Compression level
+          Optimization options
         </h2>
 
         <p className="mt-1 text-sm leading-6 text-gray-600">
-          Choose how aggressively the PDF should be optimized.
+          Choose whether descriptive document metadata should be retained.
         </p>
       </div>
 
@@ -63,7 +59,7 @@ export default function CompressionOptions({
         className="mt-5"
       >
         <legend className="sr-only">
-          Choose PDF compression level
+          Choose a PDF metadata option
         </legend>
 
         <div className="grid gap-3">
@@ -106,8 +102,9 @@ export default function CompressionOptions({
 
       <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
         <p className="text-sm leading-6 text-amber-900">
-          Browser-side PDF compression may produce modest savings,
-          especially for PDFs that already contain compressed images.
+          This tool performs structural PDF optimization. It does not
+          recompress embedded images, fonts, audio, or video, so an
+          already optimized PDF may not become smaller.
         </p>
       </div>
     </section>

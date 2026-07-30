@@ -7,9 +7,11 @@ import Link from "next/link";
 import {
   XmlFormatter,
 } from "@/components/xml-formatter";
+import { absoluteSiteUrl } from "@/lib/site-url";
 
-const PAGE_URL =
-  "https://converterhub.example.com/text-tools/xml-formatter";
+const PAGE_URL = absoluteSiteUrl(
+  "/text-tools/xml-formatter",
+);
 
 const PAGE_TITLE =
   "XML Formatter, Validator and Minifier";

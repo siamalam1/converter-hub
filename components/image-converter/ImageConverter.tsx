@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 
 import {
   DownloadButton,
@@ -15,6 +15,8 @@ import ConversionOptions, {
 import ConvertButton from "./ConvertButton";
 
 export default function ImageConverter() {
+  const operationIdRef = useRef(0);
+
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [convertedFile, setConvertedFile] = useState<File | null>(null);
 
@@ -26,23 +28,29 @@ export default function ImageConverter() {
   const [error, setError] = useState("");
 
   const handleFileSelect = useCallback((file: File) => {
+    operationIdRef.current += 1;
     setSelectedFile(file);
     setConvertedFile(null);
+    setIsConverting(false);
     setError("");
   }, []);
 
   const handleFormatChange = useCallback(
     (nextFormat: ImageOutputFormat) => {
+      operationIdRef.current += 1;
       setFormat(nextFormat);
       setConvertedFile(null);
+      setIsConverting(false);
       setError("");
     },
     [],
   );
 
   const handleQualityChange = useCallback((nextQuality: number) => {
+    operationIdRef.current += 1;
     setQuality(nextQuality);
     setConvertedFile(null);
+    setIsConverting(false);
     setError("");
   }, []);
 
@@ -51,6 +59,9 @@ export default function ImageConverter() {
       setError("Please select an image before converting.");
       return;
     }
+
+    const requestId = operationIdRef.current + 1;
+    operationIdRef.current = requestId;
 
     try {
       setIsConverting(true);
@@ -62,9 +73,15 @@ export default function ImageConverter() {
         quality,
       });
 
+      if (operationIdRef.current !== requestId) {
+        return;
+      }
+
       setConvertedFile(result);
     } catch (conversionError) {
-      console.error("Image conversion failed:", conversionError);
+      if (operationIdRef.current !== requestId) {
+        return;
+      }
 
       setError(
         conversionError instanceof Error
@@ -72,14 +89,19 @@ export default function ImageConverter() {
           : "Unable to convert the selected image.",
       );
     } finally {
-      setIsConverting(false);
+      if (operationIdRef.current === requestId) {
+        setIsConverting(false);
+      }
     }
   };
 
   return (
     <section className="mx-auto max-w-5xl px-6 py-12">
       <div className="space-y-8">
-        <UploadZone onSelectFile={handleFileSelect} />
+        <UploadZone
+          onSelectFile={handleFileSelect}
+          disabled={isConverting}
+        />
 
         {selectedFile && (
           <>

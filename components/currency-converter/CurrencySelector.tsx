@@ -43,6 +43,7 @@ function SelectedAssetIcon({
           alt=""
           width={44}
           height={44}
+          referrerPolicy="no-referrer"
           onError={() => setImageFailed(true)}
           className="h-full w-full object-cover"
         />

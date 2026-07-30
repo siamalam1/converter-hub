@@ -1,6 +1,9 @@
 "use client";
 
-import type { PointerEventHandler } from "react";
+import type {
+  KeyboardEventHandler,
+  PointerEventHandler,
+} from "react";
 
 import CropGrid from "./CropGrid";
 import CropHandles from "./CropHandles";
@@ -18,6 +21,8 @@ type CropBoxProps = {
   onPointerDown: PointerEventHandler<HTMLDivElement>;
   onPointerMove: PointerEventHandler<HTMLDivElement>;
   onPointerUp: PointerEventHandler<HTMLDivElement>;
+  onKeyDown: KeyboardEventHandler<HTMLDivElement>;
+  disabled?: boolean;
 };
 
 export default function CropBox({
@@ -26,19 +31,24 @@ export default function CropBox({
   onPointerDown,
   onPointerMove,
   onPointerUp,
+  onKeyDown,
+  disabled = false,
 }: CropBoxProps) {
   return (
     <div
       role="group"
-      tabIndex={0}
+      tabIndex={disabled ? -1 : 0}
       aria-label="Image crop selection"
-      onPointerDown={onPointerDown}
-      onPointerMove={onPointerMove}
-      onPointerUp={onPointerUp}
-      onPointerCancel={onPointerUp}
+      aria-describedby="crop-keyboard-instructions"
+      aria-disabled={disabled}
+      onPointerDown={disabled ? undefined : onPointerDown}
+      onPointerMove={disabled ? undefined : onPointerMove}
+      onPointerUp={disabled ? undefined : onPointerUp}
+      onPointerCancel={disabled ? undefined : onPointerUp}
+      onKeyDown={onKeyDown}
       className={`absolute touch-none border-2 border-white shadow-lg outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
         isDragging ? "cursor-grabbing" : "cursor-grab"
-      }`}
+      } ${disabled ? "pointer-events-none opacity-70" : ""}`}
       style={{
         left: crop.x,
         top: crop.y,

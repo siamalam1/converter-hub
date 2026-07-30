@@ -1,23 +1,52 @@
 "use client";
 
+import Image from "next/image";
+
+import {
+  useEffect,
+  useState,
+} from "react";
+
 type PreviewCardProps = {
   file: File;
 };
 
-export default function PreviewCard({ file }: PreviewCardProps) {
-  const imageUrl = URL.createObjectURL(file);
+function PreviewImage({
+  file,
+}: PreviewCardProps) {
+  const [imageUrl] = useState(
+    () => URL.createObjectURL(file),
+  );
 
+  useEffect(() => {
+    return () => {
+      URL.revokeObjectURL(imageUrl);
+    };
+  }, [imageUrl]);
+
+  return (
+    <Image
+      src={imageUrl}
+      alt={file.name}
+      fill
+      unoptimized
+      sizes="(max-width: 768px) 100vw, 896px"
+      className="object-contain"
+    />
+  );
+}
+
+export default function PreviewCard({ file }: PreviewCardProps) {
   return (
     <div className="mt-8 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
       <h3 className="text-xl font-semibold text-gray-900">
         Image Preview
       </h3>
 
-      <div className="mt-6 flex justify-center">
-        <img
-          src={imageUrl}
-          alt={file.name}
-          className="max-h-96 rounded-xl border object-contain"
+      <div className="relative mt-6 h-96 overflow-hidden rounded-xl border bg-gray-50">
+        <PreviewImage
+          key={`${file.name}-${file.size}-${file.lastModified}`}
+          file={file}
         />
       </div>
 

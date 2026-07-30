@@ -9,6 +9,11 @@ import {
 } from "@/lib/converter/currency-cache";
 
 import {
+  consumeCurrencyApiRateLimit,
+  createRateLimitHeaders,
+} from "@/lib/converter/currency-api-rate-limit";
+
+import {
   fetchCryptoAssets,
   fetchCryptoPrice,
 } from "@/lib/converter/crypto-provider";
@@ -228,6 +233,7 @@ function parseConversionQuery(
 function createErrorResponse(
   error: CurrencyApiError,
   status: number,
+  additionalHeaders: HeadersInit = {},
 ): NextResponse<CurrencyConversionResponse> {
   return NextResponse.json(
     {
@@ -238,6 +244,9 @@ function createErrorResponse(
       status,
       headers: {
         "Cache-Control": "no-store",
+        ...Object.fromEntries(
+          new Headers(additionalHeaders),
+        ),
       },
     },
   );
@@ -276,6 +285,19 @@ function getProviderErrorStatus(
 function createProviderErrorResponse(
   error: CurrencyProviderError,
 ): NextResponse<CurrencyConversionResponse> {
+  const additionalHeaders =
+    error.code === "RATE_LIMITED" &&
+    error.retryAfterSeconds !== undefined
+      ? {
+          "Retry-After": String(
+            Math.max(
+              0,
+              error.retryAfterSeconds,
+            ),
+          ),
+        }
+      : undefined;
+
   return createErrorResponse(
     {
       code: error.code,
@@ -290,6 +312,7 @@ function createProviderErrorResponse(
         error.retryAfterSeconds,
     },
     getProviderErrorStatus(error),
+    additionalHeaders,
   );
 }
 
@@ -522,9 +545,7 @@ function calculatePairMovement(
   };
 }
 
-function createIdentityRate(
-  asset: CurrencyAsset,
-): RateCalculationResult {
+function createIdentityRate(): RateCalculationResult {
   return {
     rate: 1,
     previousRate: 1,
@@ -776,7 +797,7 @@ async function calculateConversionRate(
       toAsset,
     )
   ) {
-    return createIdentityRate(fromAsset);
+    return createIdentityRate();
   }
 
   if (
@@ -903,6 +924,27 @@ export async function GET(
 ): Promise<
   NextResponse<CurrencyConversionResponse>
 > {
+  const rateLimit =
+    consumeCurrencyApiRateLimit(request);
+
+  if (!rateLimit.allowed) {
+    return createErrorResponse(
+      {
+        code: "RATE_LIMITED",
+        message:
+          "Too many currency requests were received.",
+        details:
+          rateLimit.scope === "global"
+            ? "The currency service is temporarily busy. Try again shortly."
+            : "Wait before sending another currency request.",
+        retryAfterSeconds:
+          rateLimit.retryAfterSeconds,
+      },
+      429,
+      createRateLimitHeaders(rateLimit),
+    );
+  }
+
   const parsedQuery =
     parseConversionQuery(request);
 

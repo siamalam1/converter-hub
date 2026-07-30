@@ -1,6 +1,12 @@
 import { PDFDocument } from "pdf-lib";
 
 import type { PdfSplitMode } from "@/components/pdf-split/SplitOptions";
+import {
+  assertPdfFileSize,
+  assertPdfPageCount,
+  MAX_SPLIT_PDF_OUTPUT_FILES,
+  MAX_SPLIT_PDF_TOTAL_OUTPUT_BYTES,
+} from "@/lib/pdf/pdf-limits";
 
 export type SplitPdfOptions = {
   mode: PdfSplitMode;
@@ -154,6 +160,8 @@ export async function getPdfPageCount(
     throw new Error(`"${file.name}" is not a valid PDF file.`);
   }
 
+  assertPdfFileSize(file);
+
   try {
     const sourceBytes = await file.arrayBuffer();
 
@@ -162,7 +170,15 @@ export async function getPdfPageCount(
       updateMetadata: false,
     });
 
-    return sourceDocument.getPageCount();
+    const pageCount =
+      sourceDocument.getPageCount();
+
+    assertPdfPageCount(
+      file.name,
+      pageCount,
+    );
+
+    return pageCount;
   } catch (error) {
     if (error instanceof Error) {
       const message = error.message.toLowerCase();
@@ -191,6 +207,8 @@ export async function splitPdf(
     throw new Error(`"${file.name}" is not a valid PDF file.`);
   }
 
+  assertPdfFileSize(file);
+
   try {
     const sourceBytes = await file.arrayBuffer();
 
@@ -201,9 +219,10 @@ export async function splitPdf(
 
     const totalPages = sourceDocument.getPageCount();
 
-    if (totalPages === 0) {
-      throw new Error(`"${file.name}" does not contain any pages.`);
-    }
+    assertPdfPageCount(
+      file.name,
+      totalPages,
+    );
 
     const baseFileName = createBaseFileName(
       file.name,
@@ -211,7 +230,17 @@ export async function splitPdf(
     );
 
     if (options.mode === "every-page") {
+      if (
+        totalPages >
+        MAX_SPLIT_PDF_OUTPUT_FILES
+      ) {
+        throw new Error(
+          `"${file.name}" has ${totalPages} pages. One-file-per-page splitting supports at most ${MAX_SPLIT_PDF_OUTPUT_FILES} pages per operation.`,
+        );
+      }
+
       const outputFiles: File[] = [];
+      let totalOutputBytes = 0;
 
       for (let pageNumber = 1; pageNumber <= totalPages; pageNumber += 1) {
         const outputFile = await createPdfFromPages(
@@ -219,6 +248,17 @@ export async function splitPdf(
           [pageNumber],
           `${baseFileName}-page-${pageNumber}.pdf`,
         );
+
+        totalOutputBytes += outputFile.size;
+
+        if (
+          totalOutputBytes >
+          MAX_SPLIT_PDF_TOTAL_OUTPUT_BYTES
+        ) {
+          throw new Error(
+            `"${file.name}" generated more than 150 MB of split output. Use a smaller page range or split the document in separate operations.`,
+          );
+        }
 
         outputFiles.push(outputFile);
       }

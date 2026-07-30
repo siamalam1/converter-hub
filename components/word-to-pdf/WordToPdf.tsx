@@ -221,6 +221,7 @@ export default function WordToPdf() {
           accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
           onChange={handleFileInputChange}
           disabled={isConverting}
+          aria-label="Select a Word document to convert to PDF"
           className="sr-only"
         />
 

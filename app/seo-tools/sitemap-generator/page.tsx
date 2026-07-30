@@ -7,9 +7,11 @@ import Link from "next/link";
 import {
   SitemapGenerator,
 } from "@/components/sitemap-generator";
+import { absoluteSiteUrl } from "@/lib/site-url";
 
-const PAGE_URL =
-  "https://converterhub.example.com/seo-tools/sitemap-generator";
+const PAGE_URL = absoluteSiteUrl(
+  "/seo-tools/sitemap-generator",
+);
 
 const PAGE_TITLE =
   "Free XML Sitemap Generator and Validator";

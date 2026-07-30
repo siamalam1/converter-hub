@@ -7,6 +7,7 @@ import Link from "next/link";
 import {
   WordCounter,
 } from "@/components/word-counter";
+import { absoluteSiteUrl } from "@/lib/site-url";
 
 const PAGE_TITLE =
   "Word Counter – Count Words, Characters and Reading Time";
@@ -16,6 +17,9 @@ const PAGE_DESCRIPTION =
 
 const PAGE_PATH =
   "/text-tools/word-counter";
+
+const PAGE_URL =
+  absoluteSiteUrl(PAGE_PATH);
 
 export const metadata: Metadata = {
   title: PAGE_TITLE,
@@ -194,7 +198,7 @@ const softwareApplicationStructuredData = {
     PAGE_DESCRIPTION,
 
   url:
-    PAGE_PATH,
+    PAGE_URL,
 
   offers: {
     "@type": "Offer",

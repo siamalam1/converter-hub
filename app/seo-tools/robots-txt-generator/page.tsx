@@ -7,9 +7,11 @@ import Link from "next/link";
 import {
   RobotsTxtGenerator,
 } from "@/components/robots-txt-generator";
+import { absoluteSiteUrl } from "@/lib/site-url";
 
-const PAGE_URL =
-  "https://converterhub.example.com/seo-tools/robots-txt-generator";
+const PAGE_URL = absoluteSiteUrl(
+  "/seo-tools/robots-txt-generator",
+);
 
 const PAGE_TITLE =
   "Free Robots.txt Generator and Validator";
