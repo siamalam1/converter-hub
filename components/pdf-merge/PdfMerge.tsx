@@ -305,7 +305,7 @@ export default function PdfMerge() {
           </button>
 
           <p className="mt-3 text-xs text-gray-500">
-            PDF files only · Maximum 50 MB each · Up to {MAX_PDF_COUNT} files and 150 MB total
+            PDF files only · No upload-size limit · Up to {MAX_PDF_COUNT} files
           </p>
         </div>
 

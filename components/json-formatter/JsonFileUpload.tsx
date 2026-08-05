@@ -578,13 +578,7 @@ export default function JsonFileUpload({
           className="mt-4 text-xs leading-5 text-gray-500"
         >
           Supported formats: .json and
-          .txt · Maximum size:{" "}
-          {(
-            JSON_FORMATTER_MAX_FILE_SIZE /
-            1024 /
-            1024
-          ).toFixed(0)}{" "}
-          MB
+          .txt · No upload-size limit
         </p>
       </div>
 

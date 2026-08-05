@@ -367,8 +367,8 @@ export default function ImageToPdf() {
           </button>
 
           <p className="mt-3 text-xs text-gray-500">
-            JPG, PNG, WebP, AVIF, GIF or BMP · Maximum 15 MB each ·
-            Up to {MAX_IMAGE_TO_PDF_FILE_COUNT} images and 100 MB total
+            JPG, PNG, WebP, AVIF, GIF or BMP · No upload-size limit ·
+            Up to {MAX_IMAGE_TO_PDF_FILE_COUNT} images
           </p>
         </div>
 

@@ -145,7 +145,7 @@ export default function RobotsTxtGeneratorError({
                     Error message
                   </p>
 
-                  <pre className="mt-3 max-h-80 overflow-auto whitespace-pre-wrap break-words font-mono text-sm leading-7 text-red-300">
+                  <pre className="mt-3 max-h-80 overflow-auto whitespace-pre-wrap wrap-break-word font-mono text-sm leading-7 text-red-300">
                     <code>
                       {error.message ||
                         "No error message was provided."}
@@ -170,7 +170,7 @@ export default function RobotsTxtGeneratorError({
                         Stack trace
                       </summary>
 
-                      <pre className="mt-3 max-h-96 overflow-auto whitespace-pre-wrap break-words font-mono text-xs leading-6 text-gray-300">
+                      <pre className="mt-3 max-h-96 overflow-auto whitespace-pre-wrap wrap-break-words font-mono text-xs leading-6 text-gray-300">
                         <code>
                           {error.stack}
                         </code>

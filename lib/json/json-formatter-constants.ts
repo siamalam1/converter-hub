@@ -9,7 +9,7 @@ export const JSON_FORMATTER_MAX_INPUT_LENGTH =
   2_000_000;
 
 export const JSON_FORMATTER_MAX_FILE_SIZE =
-  5 * 1024 * 1024;
+  Number.POSITIVE_INFINITY;
 
 export const JSON_FORMATTER_ACCEPTED_EXTENSIONS =
   [".json", ".txt"] as const;

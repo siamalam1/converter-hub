@@ -7,15 +7,6 @@ import {
 } from "react";
 
 import {
-  MAX_DOCUMENT_FILE_SIZE,
-  MAX_IMAGE_FILE_SIZE,
-  MAX_PDF_FILE_SIZE,
-  MAX_PLAIN_TEXT_FILE_SIZE,
-  MAX_SPREADSHEET_FILE_SIZE,
-} from "@/lib/file-extractors/file-extractor-constants";
-
-import {
-  formatFileSize,
   getFileDetectionError,
   validateFile,
 } from "@/lib/file-extractors/detect-file-type";
@@ -119,24 +110,7 @@ export default function DuplicateLinesFileUpload({
       : "TXT, MD, CSV, JSON, XML, HTML, CSS, JS, TS, PDF, DOCX, XLSX and XLS";
 
   const maximumSize =
-    isImageSource
-      ? formatFileSize(
-          MAX_IMAGE_FILE_SIZE,
-        )
-      : [
-          `Plain text ${formatFileSize(
-            MAX_PLAIN_TEXT_FILE_SIZE,
-          )}`,
-          `PDF ${formatFileSize(
-            MAX_PDF_FILE_SIZE,
-          )}`,
-          `DOCX ${formatFileSize(
-            MAX_DOCUMENT_FILE_SIZE,
-          )}`,
-          `Spreadsheet ${formatFileSize(
-            MAX_SPREADSHEET_FILE_SIZE,
-          )}`,
-        ].join(" · ");
+    "No upload-size limit";
 
   const processSelectedFile = (
     file: File | null,
@@ -394,7 +368,7 @@ export default function DuplicateLinesFileUpload({
 
         <article className="rounded-xl border border-gray-200 bg-gray-50 p-4">
           <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
-            Maximum size
+            Upload size
           </p>
 
           <p className="mt-2 text-sm leading-6 text-gray-700">

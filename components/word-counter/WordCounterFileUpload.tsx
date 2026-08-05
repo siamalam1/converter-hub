@@ -7,15 +7,10 @@ import {
 } from "react";
 
 import {
-  MAX_DOCUMENT_FILE_SIZE,
-  MAX_IMAGE_FILE_SIZE,
-  MAX_PDF_FILE_SIZE,
-  MAX_SPREADSHEET_FILE_SIZE,
   WORD_COUNTER_FILE_ACCEPT,
 } from "@/lib/file-extractors/file-extractor-constants";
 
 import {
-  formatFileSize,
   getFileDetectionError,
   validateFile,
 } from "@/lib/file-extractors/detect-file-type";
@@ -104,21 +99,11 @@ export default function WordCounterFileUpload({
 
   const supportText =
     source === "image"
-      ? "PNG, JPG, JPEG and WebP up to 15 MB"
+      ? "PNG, JPG, JPEG and WebP"
       : "TXT, MD, CSV, JSON, XML, HTML, CSS, JS, TS, PDF, DOCX, XLSX and XLS";
 
   const maximumSizeText =
-    source === "image"
-      ? formatFileSize(
-          MAX_IMAGE_FILE_SIZE,
-        )
-      : `TXT 10 MB · PDF ${formatFileSize(
-          MAX_PDF_FILE_SIZE,
-        )} · DOCX ${formatFileSize(
-          MAX_DOCUMENT_FILE_SIZE,
-        )} · Spreadsheet ${formatFileSize(
-          MAX_SPREADSHEET_FILE_SIZE,
-        )}`;
+    "No upload-size limit";
 
   const processSelectedFile = (
     file: File | null,
@@ -365,7 +350,7 @@ export default function WordCounterFileUpload({
 
         <div className="rounded-xl border border-gray-200 bg-gray-50 p-4">
           <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
-            Maximum size
+            Upload size
           </p>
 
           <p className="mt-2 text-sm leading-6 text-gray-700">

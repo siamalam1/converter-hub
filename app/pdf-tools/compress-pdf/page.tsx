@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/pdf-tools/compress-pdf",
   },
-  title: "Compress PDF — Reduce PDF File Size",
+  title: "PDF Compressor — Reduce PDF File Size",
   description:
     "Optimize and reduce PDF file size directly in your browser. Choose a compression level and download the optimized document.",
 };
@@ -21,7 +21,7 @@ export default function CompressPdfPage() {
           </p>
 
           <h1 className="mt-3 text-3xl font-bold tracking-tight text-gray-950 sm:text-4xl">
-            Compress PDF
+            PDF Compressor
           </h1>
 
           <p className="mx-auto mt-4 max-w-2xl text-base leading-7 text-gray-600 sm:text-lg">

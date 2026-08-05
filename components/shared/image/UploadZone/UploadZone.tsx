@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { readEncodedImageDimensions } from "@/lib/image/read-image-dimensions";
 
-const MAX_FILE_SIZE_BYTES = 15 * 1024 * 1024;
+const MAX_FILE_SIZE_BYTES = Number.POSITIVE_INFINITY;
 const MAX_IMAGE_PIXELS = 40_000_000;
 const MAX_IMAGE_DIMENSION = 16_384;
 
@@ -266,7 +266,7 @@ export default function UploadZone({
         id="shared-image-upload-help"
         className="mt-4 text-sm text-gray-500"
       >
-        JPG, PNG, WebP, or AVIF. Maximum 15 MB, 16,384 pixels per side,
+        JPG, PNG, WebP, or AVIF. No upload-size limit; 16,384 pixels per side,
         and 40 megapixels.
       </p>
 

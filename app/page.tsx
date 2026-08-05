@@ -5,9 +5,9 @@ import CTA from "@/components/CTA";
 import { createPageMetadata } from "@/lib/page-metadata";
 
 export const metadata = createPageMetadata({
-  title: "ConverterHub — Free Online Image, PDF, Text & SEO Tools",
+  title: "ConverterHub — Convert, Compress, Organize & Generate",
   description:
-    "Use browser-based tools for images, PDFs, text, QR codes, SEO, units, and currencies without creating an account.",
+    "Convert files from one workspace, then quickly access compression, organization, generation, text, data, and API tools.",
   path: "/",
 });
 

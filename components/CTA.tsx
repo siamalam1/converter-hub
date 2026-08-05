@@ -2,23 +2,27 @@ import Link from "next/link";
 
 export default function CTA() {
   return (
-    <section className="bg-blue-600 py-24">
-      <div className="mx-auto max-w-5xl px-6 text-center text-white">
-        <h2 className="text-4xl font-bold md:text-5xl">
-          Ready to Convert Your Files?
+    <section className="bg-blue-600 py-20 text-white">
+      <div className="mx-auto max-w-5xl px-6 text-center">
+        <h2 className="text-4xl font-black tracking-tight md:text-5xl">
+          One upload. One clear workflow.
         </h2>
-
-        <p className="mx-auto mt-6 max-w-2xl text-lg text-blue-100">
-          Start converting your files today with a fast, secure, and easy-to-use
-          online converter. No installation required.
+        <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-blue-100">
+          Start from the universal converter or build a protected API request
+          for your application—without changing the underlying tool URLs.
         </p>
-
-        <div className="mt-10">
+        <div className="mt-9 flex flex-wrap justify-center gap-3">
           <Link
-            href="#tool-categories"
-            className="inline-flex rounded-xl bg-white px-8 py-4 text-lg font-semibold text-blue-600 transition hover:bg-blue-50"
+            href="/converter/file-converter"
+            className="rounded-xl bg-white px-7 py-3.5 font-bold text-blue-700 hover:bg-blue-50"
           >
-            Get Started Free
+            Convert a file
+          </Link>
+          <Link
+            href="/developers/api"
+            className="rounded-xl border border-white/30 px-7 py-3.5 font-bold text-white hover:bg-white/10"
+          >
+            Test ConverterHub API
           </Link>
         </div>
       </div>

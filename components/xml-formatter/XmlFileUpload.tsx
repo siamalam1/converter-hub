@@ -735,7 +735,7 @@ export default function XmlFileUpload({
           </span>
 
           <span className="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700">
-            Maximum 5 MB
+            No upload-size limit
           </span>
         </div>
 

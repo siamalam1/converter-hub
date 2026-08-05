@@ -34,7 +34,7 @@ function walkPageFiles(directory) {
     });
 }
 
-const routes = walkPageFiles(appRoot)
+const fileSystemRoutes = walkPageFiles(appRoot)
   .map((filePath) => {
     const route = filePath
       .slice(appRoot.length)
@@ -44,6 +44,35 @@ const routes = walkPageFiles(appRoot)
     return route || "/";
   })
   .sort();
+
+const redirectRoutes = new Set([
+  "/converter",
+  "/image-tools",
+  "/image-tools/image-converter",
+  "/image-tools/image-cropper",
+  "/image-tools/image-to-pdf",
+  "/pdf-tools",
+  "/pdf-tools/pdf-split",
+  "/pdf-tools/pdf-to-jpg",
+  "/pdf-tools/pdf-to-powerpoint",
+  "/pdf-tools/pdf-to-word",
+  "/pdf-tools/word-to-pdf",
+  "/qr-tools",
+  "/qr-tools/barcode-generator",
+  "/seo-tools",
+  "/seo-tools/open-graph-generator",
+  "/seo-tools/sitemap-generator",
+  "/seo-tools/slug-generator",
+  "/seo-tools/twitter-card-generator",
+  "/text-tools/character-counter",
+  "/text-tools/remove-duplicate-lines",
+  "/text-tools/word-counter",
+  "/text-tools/xml-formatter",
+]);
+
+const staticFileSystemRoutes = fileSystemRoutes.filter(
+  (route) => !route.includes("[") && !redirectRoutes.has(route),
+);
 
 const assetChecks = [
   ["/robots.txt", "text/plain"],
@@ -201,9 +230,77 @@ async function checkAsset([
   }
 }
 
-await Promise.all(
-  routes.map(checkPage),
+const sitemapResponse = await fetch(
+  `${baseUrl}/sitemap.xml`,
 );
+const sitemap = await sitemapResponse.text();
+const sitemapLocations = [
+  ...sitemap.matchAll(
+    /<loc>([^<]+)<\/loc>/gu,
+  ),
+].map((match) => match[1]);
+
+const sitemapRoutes = sitemapLocations.flatMap(
+  (location) => {
+    try {
+      const url = new URL(location);
+
+      if (url.origin !== canonicalOrigin) {
+        failures.push(
+          `sitemap.xml contains unexpected origin "${url.origin}".`,
+        );
+      }
+
+      return [url.pathname || "/"];
+    } catch {
+      failures.push(
+        `sitemap.xml contains invalid URL "${location}".`,
+      );
+      return [];
+    }
+  },
+);
+
+const routes = Array.from(
+  new Set([
+    ...staticFileSystemRoutes,
+    ...sitemapRoutes,
+  ]),
+).sort();
+
+/*
+ * Dynamic routes cannot be requested literally (for example, "[format]").
+ * Their generated URLs come from sitemap.xml, while ordinary page files
+ * remain a second source so a missing sitemap entry is still detected.
+ */
+for (const route of staticFileSystemRoutes) {
+  if (!sitemapRoutes.includes(route)) {
+    failures.push(
+      `sitemap.xml is missing ${route}.`,
+    );
+  }
+}
+
+if (
+  new Set(sitemapRoutes).size !==
+  sitemapRoutes.length
+) {
+  failures.push(
+    "sitemap.xml contains duplicate routes.",
+  );
+}
+
+for (
+  let index = 0;
+  index < routes.length;
+  index += 20
+) {
+  await Promise.all(
+    routes
+      .slice(index, index + 20)
+      .map(checkPage),
+  );
+}
 
 await Promise.all(
   assetChecks.map(checkAsset),
@@ -230,13 +327,12 @@ for (const headerName of [
   }
 }
 
-const sitemap = await (
-  await fetch(
-    `${baseUrl}/sitemap.xml`,
-  )
-).text();
-
-if (sitemap.includes("localhost")) {
+if (
+  !canonicalOrigin.includes(
+    "localhost",
+  ) &&
+  sitemap.includes("localhost")
+) {
   failures.push(
     "sitemap.xml contains localhost.",
   );
@@ -247,10 +343,10 @@ const sitemapRouteCount =
 
 if (
   sitemapRouteCount !==
-  routes.length
+  sitemapRoutes.length
 ) {
   failures.push(
-    `sitemap.xml contains ${sitemapRouteCount} routes; expected ${routes.length}.`,
+    `sitemap.xml contains ${sitemapRouteCount} URL nodes but ${sitemapRoutes.length} locations.`,
   );
 }
 

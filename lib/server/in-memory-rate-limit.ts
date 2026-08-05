@@ -30,6 +30,11 @@ export type InMemoryRateLimitPolicy = {
   clientLimit: number;
   globalLimit: number;
   maxClientEntries?: number;
+  /**
+   * Uses a stable server-side identity instead of the request IP.
+   * The value is hashed before it is stored in memory.
+   */
+  clientIdentifier?: string;
 };
 
 export type InMemoryRateLimitResult = {
@@ -71,7 +76,14 @@ function normalizePositiveInteger(
 
 function normalizePolicy(
   policy: InMemoryRateLimitPolicy,
-): Required<InMemoryRateLimitPolicy> {
+): Required<
+  Omit<
+    InMemoryRateLimitPolicy,
+    "clientIdentifier"
+  >
+> & {
+  clientIdentifier?: string;
+} {
   const namespace = policy.namespace.trim();
 
   if (!namespace || namespace.length > 100) {
@@ -99,6 +111,8 @@ function normalizePolicy(
         DEFAULT_MAX_CLIENT_ENTRIES,
       "Maximum rate-limit client entries",
     ),
+    clientIdentifier:
+      policy.clientIdentifier,
   };
 }
 
@@ -154,7 +168,10 @@ function getRequestIpAddress(
    * configured to strip client-supplied forwarding headers.
    */
   const configuredProxy =
-    process.env.CURRENCY_TRUSTED_PROXY
+    (
+      process.env.RATE_LIMIT_TRUSTED_PROXY ??
+      process.env.CURRENCY_TRUSTED_PROXY
+    )
       ?.trim()
       .toLowerCase();
 
@@ -187,18 +204,22 @@ function getRequestIpAddress(
 
 function getClientKey(
   request: NextRequest,
+  clientIdentifier?: string,
 ): string {
-  const ipAddress =
-    getRequestIpAddress(request) ??
-    "unidentified-client";
+  const identity = clientIdentifier
+    ? `principal:${clientIdentifier}`
+    : `ip:${
+        getRequestIpAddress(request) ??
+        "unidentified-client"
+      }`;
 
   return createHash("sha256")
-    .update(ipAddress)
+    .update(identity)
     .digest("base64url");
 }
 
 function getPolicyFingerprint(
-  policy: Required<InMemoryRateLimitPolicy>,
+  policy: ReturnType<typeof normalizePolicy>,
 ): string {
   return [
     policy.windowMs,
@@ -209,7 +230,7 @@ function getPolicyFingerprint(
 }
 
 function getRateLimitStore(
-  policy: Required<InMemoryRateLimitPolicy>,
+  policy: ReturnType<typeof normalizePolicy>,
 ): RateLimitStore {
   const fingerprint =
     getPolicyFingerprint(policy);
@@ -267,7 +288,7 @@ function getActiveCounter(
 function sweepExpiredClients(
   store: RateLimitStore,
   now: number,
-  policy: Required<InMemoryRateLimitPolicy>,
+  policy: ReturnType<typeof normalizePolicy>,
 ): void {
   const shouldSweep =
     now - store.lastSweepAt >=
@@ -335,7 +356,10 @@ export function consumeInMemoryRateLimit(
     policy,
   );
 
-  const clientKey = getClientKey(request);
+  const clientKey = getClientKey(
+    request,
+    policy.clientIdentifier,
+  );
 
   const clientCounter =
     getActiveCounter(

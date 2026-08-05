@@ -5,12 +5,12 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "ConverterHub",
     short_name: "ConverterHub",
     description:
-      "Browser-based image, PDF, text, QR, SEO, unit, and currency tools.",
+      "Self-hosted file conversion and consolidated browser utilities.",
     start_url: "/",
     scope: "/",
     display: "standalone",
-    background_color: "#f9fafb",
-    theme_color: "#2563eb",
+    background_color: "#101722",
+    theme_color: "#101722",
     icons: [
       {
         src: "/icon.svg",

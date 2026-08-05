@@ -17,8 +17,8 @@ export default function OpenGraphImage() {
         style={{
           alignItems: "center",
           background:
-            "linear-gradient(135deg, #eff6ff 0%, #ffffff 48%, #e0e7ff 100%)",
-          color: "#111827",
+            "linear-gradient(135deg, #0d1520 0%, #172033 50%, #172554 100%)",
+          color: "#f8fafc",
           display: "flex",
           height: "100%",
           justifyContent: "center",
@@ -63,7 +63,7 @@ export default function OpenGraphImage() {
 
           <div
             style={{
-              color: "#4b5563",
+              color: "#a9b7ca",
               display: "flex",
               fontSize: "30px",
               marginTop: "18px",

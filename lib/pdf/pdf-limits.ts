@@ -1,10 +1,10 @@
 export const MAX_PDF_FILE_SIZE_BYTES =
-  50 * 1024 * 1024;
+  Number.POSITIVE_INFINITY;
 
 export const MAX_PDF_PAGE_COUNT = 200;
 
 export const MAX_MERGED_PDF_TOTAL_BYTES =
-  150 * 1024 * 1024;
+  Number.POSITIVE_INFINITY;
 
 export const MAX_SPLIT_PDF_OUTPUT_FILES =
   50;
@@ -19,12 +19,12 @@ export const MAX_TOTAL_RENDER_PIXELS =
   250_000_000;
 
 export const MAX_IMAGE_TO_PDF_FILE_SIZE_BYTES =
-  15 * 1024 * 1024;
+  Number.POSITIVE_INFINITY;
 
 export const MAX_IMAGE_TO_PDF_FILE_COUNT = 20;
 
 export const MAX_IMAGE_TO_PDF_TOTAL_BYTES =
-  100 * 1024 * 1024;
+  Number.POSITIVE_INFINITY;
 
 export const MAX_IMAGE_PIXELS = 40_000_000;
 

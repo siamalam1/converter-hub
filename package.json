@@ -15,11 +15,14 @@
     "typecheck": "tsc --noEmit",
     "check": "npm run lint && npm run typecheck && npm run build",
     "smoke": "node scripts/smoke-production.mjs",
-    "security:audit": "npm audit"
+    "security:audit": "npm audit",
+    "api-key:create": "node scripts/file-converter-api-key.mjs"
   },
   "dependencies": {
     "@swc/helpers": "^0.5.23",
+    "busboy": "^1.6.0",
     "docx": "^9.7.1",
+    "fonteditor-core": "^2.6.3",
     "jsbarcode": "^3.12.3",
     "mammoth": "^1.12.0",
     "next": "16.2.12",
@@ -35,6 +38,7 @@
   "devDependencies": {
     "@next/eslint-plugin-next": "16.2.12",
     "@tailwindcss/postcss": "^4",
+    "@types/busboy": "^1.5.4",
     "@types/jsbarcode": "^3.11.4",
     "@types/node": "^20",
     "@types/qrcode": "^1.5.6",

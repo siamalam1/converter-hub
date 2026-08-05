@@ -337,7 +337,7 @@ export default function PdfToWord() {
           </button>
 
           <p className="mt-3 text-xs text-gray-500">
-            PDF files only · Maximum 50 MB · Up to 200 pages
+            PDF files only · No upload-size limit · Up to 200 pages
           </p>
         </div>
 

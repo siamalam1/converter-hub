@@ -1,22 +1,13 @@
-import CategoryPage from "@/components/CategoryPage";
-import { textTools } from "@/data/text-tools";
+import ActionHubPage from "@/components/ActionHubPage";
+import { toolSegments } from "@/data/tool-segments";
 import { createPageMetadata } from "@/lib/page-metadata";
 
 export const metadata = createPageMetadata({
-  title: "Online Text Tools",
-  description:
-    "Count, transform, deduplicate, format, and generate text securely with focused browser-based tools.",
+  title: "Text & Data Tools",
+  description: "Transform text, format structured data, and calculate unit or currency conversions.",
   path: "/text-tools",
 });
 
 export default function TextToolsPage() {
-  return (
-    <CategoryPage
-      badge="📝 Text Tools"
-      title="Useful Text Tools"
-      description="A collection of useful online tools for text editing, formatting and productivity."
-      currentPage="Text Tools"
-      tools={textTools}
-    />
-  );
+  return <ActionHubPage segment={toolSegments.find((segment) => segment.slug === "text-data")!} />;
 }

@@ -21,7 +21,7 @@ import PdfOptions, {
   type WordPdfPageSize,
 } from "./PdfOptions";
 
-const MAX_FILE_SIZE = 25 * 1024 * 1024;
+const MAX_FILE_SIZE = Number.POSITIVE_INFINITY;
 
 function isDocxFile(file: File): boolean {
   return (
@@ -262,7 +262,7 @@ export default function WordToPdf() {
           </button>
 
           <p className="mt-3 text-xs text-gray-500">
-            DOCX files only · Maximum 25 MB
+            DOCX files only · No upload-size limit
           </p>
         </div>
 

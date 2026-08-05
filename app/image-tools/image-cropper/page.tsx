@@ -1,17 +1,5 @@
-import ImageCropper from "@/components/image-cropper/ImageCropper";
-import { createPageMetadata } from "@/lib/page-metadata";
+import { permanentRedirect } from "next/navigation";
 
-export const metadata = createPageMetadata({
-  title: "Image Cropper",
-  description:
-    "Crop supported images locally in your browser with freeform or fixed-aspect controls.",
-  path: "/image-tools/image-cropper",
-});
-
-export default function ImageCropperPage() {
-  return (
-    <main>
-      <ImageCropper />
-    </main>
-  );
+export default function ImageCropperRedirect() {
+  permanentRedirect("/image-tools/image-resizer");
 }
