@@ -13,10 +13,8 @@ import { getLocalJobFile } from "@/lib/file-converter/local-job-store";
 
 export const runtime = "nodejs";
 
-export function OPTIONS(request: NextRequest) {
-  return createFileConverterPreflightResponse(
-    request,
-  );
+export function OPTIONS() {
+  return createFileConverterPreflightResponse();
 }
 
 type RouteContext = {

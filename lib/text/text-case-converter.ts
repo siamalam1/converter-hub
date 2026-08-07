@@ -166,7 +166,7 @@ function splitIdentifierBoundaries(
 ): string {
   return value
     /*
-     * converterHub → converter Hub
+     * amConverterTools → am Converter Tools
      */
     .replace(
       /([\p{Ll}\p{N}])(\p{Lu})/gu,

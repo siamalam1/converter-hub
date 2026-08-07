@@ -26,7 +26,7 @@ export const TEXT_CASE_OPTIONS: TextCaseOption[] = [
     shortLabel: "UPPERCASE",
     description:
       "Convert every supported letter to uppercase.",
-    example: "CONVERTER HUB",
+    example: "AM CONVERTER TOOLS",
     category: "letter-case",
   },
   {
@@ -35,7 +35,7 @@ export const TEXT_CASE_OPTIONS: TextCaseOption[] = [
     shortLabel: "lowercase",
     description:
       "Convert every supported letter to lowercase.",
-    example: "converter hub",
+    example: "am converter tools",
     category: "letter-case",
   },
   {
@@ -44,7 +44,7 @@ export const TEXT_CASE_OPTIONS: TextCaseOption[] = [
     shortLabel: "Title Case",
     description:
       "Capitalize important words while keeping common minor words lowercase when appropriate.",
-    example: "The Converter Hub Tool",
+    example: "AM Converter Tools Online Tool",
     category: "letter-case",
   },
   {
@@ -53,7 +53,7 @@ export const TEXT_CASE_OPTIONS: TextCaseOption[] = [
     shortLabel: "Sentence case",
     description:
       "Capitalize the beginning of each detected sentence.",
-    example: "Converter hub is useful. It saves time.",
+    example: "AM Converter Tools is useful. It saves time.",
     category: "sentence-case",
   },
   {
@@ -62,7 +62,7 @@ export const TEXT_CASE_OPTIONS: TextCaseOption[] = [
     shortLabel: "Capitalize Words",
     description:
       "Capitalize the first letter of every detected word.",
-    example: "Converter Hub Online Tool",
+    example: "AM Converter Tools Online Tool",
     category: "letter-case",
   },
   {
@@ -71,7 +71,7 @@ export const TEXT_CASE_OPTIONS: TextCaseOption[] = [
     shortLabel: "aLtErNaTiNg",
     description:
       "Alternate alphabetic characters between lowercase and uppercase.",
-    example: "cOnVeRtEr hUb",
+    example: "aM cOnVeRtEr ToOlS",
     category: "letter-case",
   },
   {
@@ -80,7 +80,7 @@ export const TEXT_CASE_OPTIONS: TextCaseOption[] = [
     shortLabel: "iNVERSE cASE",
     description:
       "Change lowercase letters to uppercase and uppercase letters to lowercase.",
-    example: "cONVERTER hUB",
+    example: "am cONVERTER tOOLS",
     category: "letter-case",
   },
   {
@@ -89,7 +89,7 @@ export const TEXT_CASE_OPTIONS: TextCaseOption[] = [
     shortLabel: "camelCase",
     description:
       "Convert words into camelCase for variables and object properties.",
-    example: "converterHubTool",
+    example: "amConverterTools",
     category: "developer-case",
   },
   {
@@ -98,7 +98,7 @@ export const TEXT_CASE_OPTIONS: TextCaseOption[] = [
     shortLabel: "PascalCase",
     description:
       "Convert words into PascalCase for components, classes, and types.",
-    example: "ConverterHubTool",
+    example: "AMConverterTools",
     category: "developer-case",
   },
   {
@@ -116,7 +116,7 @@ export const TEXT_CASE_OPTIONS: TextCaseOption[] = [
     shortLabel: "kebab-case",
     description:
       "Convert words to lowercase and join them with hyphens.",
-    example: "converter-hub-tool",
+    example: "am-converter-tools",
     category: "developer-case",
   },
   {

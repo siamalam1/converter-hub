@@ -27,8 +27,8 @@ type CurrencyPendingRequestStore = Map<
 >;
 
 type CurrencyCacheGlobalState = typeof globalThis & {
-  __converterHubCurrencyCache?: CurrencyCacheStore;
-  __converterHubCurrencyPendingRequests?: CurrencyPendingRequestStore;
+  __amConverterToolsCurrencyCache?: CurrencyCacheStore;
+  __amConverterToolsCurrencyPendingRequests?: CurrencyPendingRequestStore;
 };
 
 type CurrencyCacheSetOptions = {
@@ -71,17 +71,17 @@ const globalCacheState =
   globalThis as CurrencyCacheGlobalState;
 
 const currencyCache: CurrencyCacheStore =
-  globalCacheState.__converterHubCurrencyCache ??
+  globalCacheState.__amConverterToolsCurrencyCache ??
   new Map<string, CurrencyCacheEntry<unknown>>();
 
 const pendingRequests: CurrencyPendingRequestStore =
-  globalCacheState.__converterHubCurrencyPendingRequests ??
+  globalCacheState.__amConverterToolsCurrencyPendingRequests ??
   new Map<string, Promise<unknown>>();
 
-globalCacheState.__converterHubCurrencyCache =
+globalCacheState.__amConverterToolsCurrencyCache =
   currencyCache;
 
-globalCacheState.__converterHubCurrencyPendingRequests =
+globalCacheState.__amConverterToolsCurrencyPendingRequests =
   pendingRequests;
 
 function normalizePositiveInteger(

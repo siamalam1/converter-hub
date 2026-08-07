@@ -76,14 +76,14 @@ function normalizeMargin(margin: number): number {
 
 function createOutputFileName(customFileName?: string): string {
   const sourceName =
-    customFileName?.trim() || "converterhub-qr-code";
+    customFileName?.trim() || "am-converter-tools-qr-code";
 
   const safeName = sourceName
     .replace(/\.png$/i, "")
     .replace(/[<>:"/\\|?*\u0000-\u001F]/g, "-")
     .trim();
 
-  return `${safeName || "converterhub-qr-code"}.png`;
+  return `${safeName || "am-converter-tools-qr-code"}.png`;
 }
 
 function hexToRgb(hexColor: string): {

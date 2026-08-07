@@ -50,7 +50,7 @@ export default function PasswordGeneratorError({
         </h1>
 
         <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-gray-600 sm:text-base">
-          ConverterHub could not finish rendering the Password
+          AM Converter Tools could not finish rendering the Password
           Generator. This may be a temporary application or browser
           issue.
         </p>

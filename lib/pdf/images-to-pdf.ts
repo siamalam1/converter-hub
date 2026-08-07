@@ -331,8 +331,8 @@ export async function imagesToPdf(
   const margin = MARGIN_SIZES[options.margin];
 
   pdfDocument.setTitle("Images to PDF");
-  pdfDocument.setCreator("ConverterHub");
-  pdfDocument.setProducer("ConverterHub");
+  pdfDocument.setCreator("AM Converter Tools");
+  pdfDocument.setProducer("AM Converter Tools");
   let totalImagePixels = 0;
 
   for (const file of files) {

@@ -105,14 +105,14 @@ function normalizeMargin(margin: number): number {
 
 function createOutputFileName(customFileName?: string): string {
   const sourceName =
-    customFileName?.trim() || "converterhub-barcode";
+    customFileName?.trim() || "am-converter-tools-barcode";
 
   const safeName = sourceName
     .replace(/\.png$/i, "")
     .replace(/[<>:"/\\|?*\u0000-\u001F]/g, "-")
     .trim();
 
-  return `${safeName || "converterhub-barcode"}.png`;
+  return `${safeName || "am-converter-tools-barcode"}.png`;
 }
 
 function validateNumericValue(

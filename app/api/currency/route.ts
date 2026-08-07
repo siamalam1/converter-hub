@@ -323,7 +323,7 @@ function createUnsupportedPairError(
     message,
     "UNSUPPORTED_PAIR",
     {
-      provider: "ConverterHub",
+      provider: "AM Converter Tools",
     },
   );
 }
@@ -372,7 +372,7 @@ async function resolveCurrencyAsset(
       `The selected ${assetType} asset could not be found.`,
       "INVALID_ASSET",
       {
-        provider: "ConverterHub",
+        provider: "AM Converter Tools",
       },
     );
   }
@@ -550,7 +550,7 @@ function createIdentityRate(): RateCalculationResult {
     rate: 1,
     previousRate: 1,
     updatedAt: new Date().toISOString(),
-    source: "ConverterHub identity rate",
+    source: "AM Converter Tools identity rate",
     cached: false,
     stale: false,
     ageSeconds: 0,
@@ -896,7 +896,7 @@ function createConversionData(
       "The converted amount is outside the supported numeric range.",
       "INVALID_AMOUNT",
       {
-        provider: "ConverterHub",
+        provider: "AM Converter Tools",
       },
     );
   }

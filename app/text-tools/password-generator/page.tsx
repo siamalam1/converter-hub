@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     title: "Secure Password Generator",
     description:
       "Create strong customizable passwords locally in your browser using secure random generation.",
-    siteName: "ConverterHub",
+    siteName: "AM Converter Tools",
   },
   twitter: {
     card: "summary",
@@ -72,7 +72,7 @@ const FEATURES = [
   {
     title: "Local browser processing",
     description:
-      "Generated passwords are not intentionally sent to a ConverterHub server.",
+      "Generated passwords are not intentionally sent to an AM Converter Tools server.",
     icon: "🛡️",
   },
 ] as const;
@@ -81,12 +81,12 @@ const FAQ_ITEMS = [
   {
     question: "How are passwords generated?",
     answer:
-      "ConverterHub uses the browser Web Crypto API to select random characters from the enabled character sets. Math.random() is not used by the password-generation engine.",
+      "AM Converter Tools uses the browser Web Crypto API to select random characters from the enabled character sets. Math.random() is not used by the password-generation engine.",
   },
   {
     question: "Are generated passwords sent to a server?",
     answer:
-      "No generated password is intentionally transmitted to a ConverterHub server by this tool. Generation and strength analysis occur inside the browser.",
+      "No generated password is intentionally transmitted to an AM Converter Tools server by this tool. Generation and strength analysis occur inside the browser.",
   },
   {
     question: "What password length should I use?",
@@ -113,7 +113,7 @@ const FAQ_ITEMS = [
 const webApplicationStructuredData = {
   "@context": "https://schema.org",
   "@type": "WebApplication",
-  name: "ConverterHub Password Generator",
+  name: "AM Converter Tools Password Generator",
   applicationCategory: "SecurityApplication",
   operatingSystem: "Any",
   description:

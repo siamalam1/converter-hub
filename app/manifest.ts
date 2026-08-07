@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "ConverterHub",
-    short_name: "ConverterHub",
+    name: "AM Converter Tools",
+    short_name: "AM Converter Tools",
     description:
       "Self-hosted file conversion and consolidated browser utilities.",
     start_url: "/",

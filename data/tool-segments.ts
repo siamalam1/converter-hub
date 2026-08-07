@@ -80,17 +80,6 @@ export const toolSegments: ToolSegment[] = [
       { title: "Currency Converter", description: "Convert fiat and supported digital currencies.", href: "/converter/currency-converter", emoji: "FX" },
     ],
   },
-  {
-    slug: "api",
-    name: "API",
-    shortName: "API",
-    description: "Use ConverterHub conversion engines from your own application.",
-    href: "/developers",
-    accent: "slate",
-    tools: [
-      { title: "ConverterHub API", description: "Manage keys, inspect endpoints, and test conversion requests.", href: "/developers", emoji: "API" },
-    ],
-  },
 ];
 
 export const directoryTools = Array.from(new Map(toolSegments.flatMap((segment) => segment.tools).map((tool) => [tool.href, tool])).values());

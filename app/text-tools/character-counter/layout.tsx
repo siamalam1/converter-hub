@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     title: PAGE_TITLE,
     description: PAGE_DESCRIPTION,
     url: PAGE_PATH,
-    siteName: "ConverterHub",
+    siteName: "AM Converter Tools",
   },
   twitter: {
     card: "summary",

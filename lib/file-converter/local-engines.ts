@@ -148,7 +148,7 @@ export function getEnginePath(
       ),
       path.join(
         process.env.USERPROFILE ?? "",
-        "ConverterHubEngines",
+        "AMConverterToolsEngines",
         "LibreOffice",
         "program",
         "soffice.exe",
@@ -170,7 +170,7 @@ export function getEnginePath(
       ),
       path.join(
         process.env.USERPROFILE ?? "",
-        "ConverterHubEngines",
+        "AMConverterToolsEngines",
         "Calibre",
         "PFiles64",
         "Calibre2",
@@ -193,7 +193,7 @@ export function getEnginePath(
       ),
       path.join(
         process.env.USERPROFILE ?? "",
-        "ConverterHubEngines",
+        "AMConverterToolsEngines",
         "Inkscape",
         "PFiles64",
         "Inkscape",

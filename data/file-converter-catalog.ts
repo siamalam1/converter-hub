@@ -13,7 +13,7 @@ function createFormats(
 }
 
 /*
- * These are the formats shown in "Converterhub tools add.pdf".
+ * These are the formats shown in the original converter tools catalog.
  * Keeping them in one catalog lets every category, route, validation rule,
  * sitemap entry, and UI component use the same source of truth.
  */

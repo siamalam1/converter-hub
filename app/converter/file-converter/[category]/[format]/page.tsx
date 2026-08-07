@@ -9,6 +9,7 @@ import {
   getFileConverterFormat,
 } from "@/data/file-converter-catalog";
 import { createPageMetadata } from "@/lib/page-metadata";
+import { getFormatSeo } from "@/lib/file-converter/format-seo";
 
 type FormatPageProps = {
   params: Promise<{
@@ -47,9 +48,10 @@ export async function generateMetadata({
     return {};
   }
 
+  const seo = getFormatSeo(category, format);
   return createPageMetadata({
-    title: `${format.label} Converter — Convert ${format.label} Files Online`,
-    description: `Upload a ${format.label} file and convert it to an available output format with this online ${category.name.toLowerCase()} converter.`,
+    title: seo.title,
+    description: seo.description,
     path: `/converter/file-converter/${category.slug}/${format.extension}`,
   });
 }
@@ -73,6 +75,9 @@ export default async function FileConverterFormatPage({
   if (!category || !format) {
     notFound();
   }
+  const seo = getFormatSeo(category, format);
+  const relatedFormats = category.formats.filter((candidate) => candidate.extension !== format.extension).slice(0, 8);
+  const structuredData = { "@context": "https://schema.org", "@type": "WebApplication", name: `${format.label} Converter`, applicationCategory: "UtilitiesApplication", operatingSystem: "Web, Android, iOS", description: seo.description, offers: { "@type": "Offer", price: "0", priceCurrency: "USD" } };
 
   return (
     <main className="bg-gray-50">
@@ -118,8 +123,7 @@ export default async function FileConverterFormatPage({
             {format.label} converter
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-lg leading-8 text-gray-600">
-            Upload a {format.label} file, select an available output
-            format, and download the converted result.
+            {seo.intro}
           </p>
         </header>
 
@@ -134,7 +138,7 @@ export default async function FileConverterFormatPage({
           {[
             {
               title: "Private by design",
-              text: "Files stay on this self-hosted ConverterHub server and are never sent to a conversion provider.",
+              text: "Files stay on this self-hosted AM Converter Tools server and are never sent to a conversion provider.",
             },
             {
               title: "Validated inputs",
@@ -158,6 +162,13 @@ export default async function FileConverterFormatPage({
             </article>
           ))}
         </section>
+
+        <section className="mt-10 rounded-2xl border border-gray-200 bg-white p-6">
+          <h2 className="text-2xl font-bold text-gray-950">More {category.name.toLowerCase()} converters</h2>
+          <p className="mt-2 text-gray-600">Continue with another input format from the same shared conversion catalog.</p>
+          <div className="mt-5 flex flex-wrap gap-2">{relatedFormats.map((related) => <Link key={related.extension} href={`/converter/file-converter/${category.slug}/${related.extension}`} className="rounded-full bg-blue-50 px-4 py-2 text-sm font-bold text-blue-700 hover:bg-blue-100">{related.label} converter</Link>)}</div>
+        </section>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
       </div>
     </main>
   );

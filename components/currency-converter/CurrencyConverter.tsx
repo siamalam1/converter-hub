@@ -411,7 +411,7 @@ setConversionState((currentState) => {
                   "The complete live cryptocurrency list is temporarily unavailable.",
 
                 details:
-                  "ConverterHub is showing cached or local fallback assets.",
+                  "AM Converter Tools is showing cached or local fallback assets.",
               }
             : null,
         });

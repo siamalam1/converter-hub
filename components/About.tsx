@@ -19,7 +19,7 @@ export default function About() {
             Broad capability, without a maze of changing pages.
           </h2>
           <p className="mt-6 text-lg leading-8 text-slate-600">
-            ConverterHub keeps existing tool URLs stable while action hubs,
+            AM Converter Tools keeps existing tool URLs stable while action hubs,
             global search, and the universal converter make discovery fast.
           </p>
           <p className="mt-4 text-lg leading-8 text-slate-600">

@@ -2,6 +2,7 @@ import Link from "next/link";
 import DesktopNav from "./DesktopNav";
 import MobileNav from "./MobileNav";
 import ThemeToggle from "@/components/theme/ThemeToggle";
+import AccountMenu from "./AccountMenu";
 
 export default function Navbar() {
   return (
@@ -11,13 +12,14 @@ export default function Navbar() {
           href="/"
           className="shrink-0 text-xl font-black tracking-tight text-slate-950 sm:text-2xl"
         >
-          Converter<span className="text-blue-600">Hub</span>
+          AM Converter <span className="text-blue-600">Tools</span>
         </Link>
 
         <DesktopNav />
 
         <div className="flex items-center gap-3">
           <ThemeToggle />
+          <AccountMenu />
 
           <Link
             href="/converter/file-converter"

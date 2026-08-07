@@ -416,7 +416,7 @@ function createSameCurrencyResult(
     rate: 1,
     previousRate: 1,
     updatedAt: new Date().toISOString(),
-    source: "ConverterHub identity rate",
+    source: "AM Converter Tools identity rate",
   };
 }
 

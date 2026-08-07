@@ -71,7 +71,7 @@ export default function UniversalFileConverter() {
 
     if (!match) {
       setError(
-        "This filename extension is not in the ConverterHub format catalog yet.",
+        "This filename extension is not in the AM Converter Tools format catalog yet.",
       );
       setFile(null);
       setDetected(null);
@@ -173,7 +173,7 @@ export default function UniversalFileConverter() {
           Choose a file or drop it here
         </span>
         <span className="mt-2 max-w-xl text-sm leading-6 text-slate-500">
-          ConverterHub detects the input format, shows only available outputs,
+          AM Converter Tools detects the input format, shows only available outputs,
           and keeps the complete workflow on this page.
         </span>
       </label>

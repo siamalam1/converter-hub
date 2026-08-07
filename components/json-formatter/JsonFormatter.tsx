@@ -830,7 +830,7 @@ export default function JsonFormatter() {
         placeholder={
           source === "file"
             ? "Uploaded JSON content will appear here. You can edit it before processing."
-            : 'Enter or paste JSON, for example {"name":"ConverterHub"}'
+            : 'Enter or paste JSON, for example {"name":"AM Converter Tools"}'
         }
       />
 

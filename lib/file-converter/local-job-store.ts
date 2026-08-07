@@ -26,38 +26,49 @@ type LocalJob = {
 };
 
 type JobRuntime = typeof globalThis & {
-  __converterHubLocalJobs?: Map<
+  __amConverterToolsLocalJobs?: Map<
     string,
     LocalJob
   >;
-  __converterHubActiveJobs?: number;
-  __converterHubJobQueue?: Array<
+  __amConverterToolsActiveJobs?: number;
+  __amConverterToolsJobQueue?: Array<
     () => void
   >;
-  __converterHubCleanupTimer?: NodeJS.Timeout;
-  __converterHubOrphanCleanupDone?: boolean;
+  __amConverterToolsCleanupTimer?: NodeJS.Timeout;
+  __amConverterToolsOrphanCleanupDone?: boolean;
 };
 
 const runtime =
   globalThis as JobRuntime;
 const jobs =
-  runtime.__converterHubLocalJobs ??
+  runtime.__amConverterToolsLocalJobs ??
   new Map<string, LocalJob>();
 const queue =
-  runtime.__converterHubJobQueue ??
+  runtime.__amConverterToolsJobQueue ??
   [];
 
-runtime.__converterHubLocalJobs = jobs;
-runtime.__converterHubJobQueue = queue;
-runtime.__converterHubActiveJobs ??= 0;
+runtime.__amConverterToolsLocalJobs = jobs;
+runtime.__amConverterToolsJobQueue = queue;
+runtime.__amConverterToolsActiveJobs ??= 0;
 
 const JOB_ROOT = path.join(
   /* turbopackIgnore: true */
   os.tmpdir(),
-  "converterhub-jobs",
+  "am-converter-tools-jobs",
 );
 const DEFAULT_JOB_TTL_MS = 60 * 60_000;
 const MAX_CONCURRENT_JOBS = 2;
+const MAX_QUEUED_JOBS = 40;
+const MAX_OWNER_JOBS = 5;
+
+export function canCreateLocalJob(ownerId: string): boolean {
+  if (queue.length >= MAX_QUEUED_JOBS) return false;
+  let ownerJobs = 0;
+  for (const job of jobs.values()) {
+    if (job.ownerId === ownerId && ["waiting", "processing"].includes(job.status)) ownerJobs += 1;
+  }
+  return ownerJobs < MAX_OWNER_JOBS;
+}
 
 function getJobTtlMs(): number {
   const configured = Number(
@@ -72,11 +83,11 @@ function getJobTtlMs(): number {
 }
 
 async function removeExpiredOrphanWorkspaces() {
-  if (runtime.__converterHubOrphanCleanupDone) {
+  if (runtime.__amConverterToolsOrphanCleanupDone) {
     return;
   }
 
-  runtime.__converterHubOrphanCleanupDone = true;
+  runtime.__amConverterToolsOrphanCleanupDone = true;
   const cutoff = Date.now() - getJobTtlMs();
   const entries = await readdir(JOB_ROOT, {
     withFileTypes: true,
@@ -130,7 +141,7 @@ export async function createUploadWorkspace():
 
 function runNextJob() {
   if (
-    (runtime.__converterHubActiveJobs ??
+    (runtime.__amConverterToolsActiveJobs ??
       0) >= MAX_CONCURRENT_JOBS
   ) {
     return;
@@ -139,8 +150,8 @@ function runNextJob() {
   const next = queue.shift();
 
   if (next) {
-    runtime.__converterHubActiveJobs =
-      (runtime.__converterHubActiveJobs ??
+    runtime.__amConverterToolsActiveJobs =
+      (runtime.__amConverterToolsActiveJobs ??
         0) + 1;
     next();
   }
@@ -199,10 +210,10 @@ export function startLocalJob({
           "The local conversion engine could not convert this file.";
       })
       .finally(() => {
-        runtime.__converterHubActiveJobs =
+        runtime.__amConverterToolsActiveJobs =
           Math.max(
             0,
-            (runtime.__converterHubActiveJobs ??
+            (runtime.__amConverterToolsActiveJobs ??
               1) - 1,
           );
         runNextJob();
@@ -258,6 +269,12 @@ export function getLocalJobFile(
     : null;
 }
 
+export function getLocalJobMetrics() {
+  const counts = { waiting: 0, processing: 0, finished: 0, error: 0 };
+  for (const job of jobs.values()) counts[job.status] += 1;
+  return { ...counts, active: runtime.__amConverterToolsActiveJobs ?? 0, queued: queue.length, total: jobs.size };
+}
+
 export async function removeWorkspace(
   workspace: string,
 ): Promise<void> {
@@ -283,8 +300,8 @@ export async function removeWorkspace(
   );
 }
 
-if (!runtime.__converterHubCleanupTimer) {
-  runtime.__converterHubCleanupTimer =
+if (!runtime.__amConverterToolsCleanupTimer) {
+  runtime.__amConverterToolsCleanupTimer =
     setInterval(() => {
       const cutoff =
         Date.now() - getJobTtlMs();
@@ -299,5 +316,5 @@ if (!runtime.__converterHubCleanupTimer) {
       }
     }, 10 * 60_000);
 
-  runtime.__converterHubCleanupTimer.unref();
+  runtime.__amConverterToolsCleanupTimer.unref();
 }

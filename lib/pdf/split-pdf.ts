@@ -128,8 +128,8 @@ async function createPdfFromPages(
   const outputDocument = await PDFDocument.create();
 
   outputDocument.setTitle("Split PDF");
-  outputDocument.setCreator("ConverterHub");
-  outputDocument.setProducer("ConverterHub");
+  outputDocument.setCreator("AM Converter Tools");
+  outputDocument.setProducer("AM Converter Tools");
 
   const zeroBasedIndices = pageNumbers.map(
     (pageNumber) => pageNumber - 1,

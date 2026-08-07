@@ -92,8 +92,8 @@ export async function compressPdf(
       pdfDocument.setAuthor("");
       pdfDocument.setSubject("");
       pdfDocument.setKeywords([]);
-      pdfDocument.setProducer("ConverterHub");
-      pdfDocument.setCreator("ConverterHub");
+      pdfDocument.setProducer("AM Converter Tools");
+      pdfDocument.setCreator("AM Converter Tools");
     }
 
     const compressedBytes = await pdfDocument.save({

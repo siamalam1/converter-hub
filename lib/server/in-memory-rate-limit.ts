@@ -18,7 +18,7 @@ type RateLimitStore = {
 };
 
 type RateLimitRuntimeGlobal = typeof globalThis & {
-  __converterHubRateLimitStores?: Map<
+  __amConverterToolsRateLimitStores?: Map<
     string,
     RateLimitStore
   >;
@@ -52,10 +52,10 @@ const runtimeGlobal =
   globalThis as RateLimitRuntimeGlobal;
 
 const rateLimitStores =
-  runtimeGlobal.__converterHubRateLimitStores ??
+  runtimeGlobal.__amConverterToolsRateLimitStores ??
   new Map<string, RateLimitStore>();
 
-runtimeGlobal.__converterHubRateLimitStores =
+runtimeGlobal.__amConverterToolsRateLimitStores =
   rateLimitStores;
 
 function normalizePositiveInteger(

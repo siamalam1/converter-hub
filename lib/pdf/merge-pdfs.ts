@@ -60,8 +60,8 @@ export async function mergePdfs(
   const mergedDocument = await PDFDocument.create();
 
   mergedDocument.setTitle("Merged PDF");
-  mergedDocument.setCreator("ConverterHub");
-  mergedDocument.setProducer("ConverterHub");
+  mergedDocument.setCreator("AM Converter Tools");
+  mergedDocument.setProducer("AM Converter Tools");
 
   for (const file of files) {
     try {

@@ -20,7 +20,7 @@ export default function ActionHubPage({
             ← All tools
           </Link>
           <p className="mt-8 text-sm font-black uppercase tracking-[0.2em] text-blue-700">
-            ConverterHub workspace
+            AM Converter Tools workspace
           </p>
           <h1 className="mt-4 max-w-4xl text-4xl font-black tracking-tight text-slate-950 sm:text-6xl">
             {segment.name} tools

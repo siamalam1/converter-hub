@@ -22,7 +22,7 @@ export function createPageMetadata({
       title,
       description,
       url: path,
-      siteName: "ConverterHub",
+      siteName: "AM Converter Tools",
     },
     twitter: {
       card: "summary_large_image",

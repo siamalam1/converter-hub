@@ -10,6 +10,7 @@ import type {
   ConversionDownload,
   ConversionJobStatus,
 } from "@/lib/file-converter/types";
+import { ensureWebSession } from "@/lib/client-session";
 
 type FileConverterProps = {
   category: string;
@@ -114,6 +115,7 @@ export default function FileConverter({
       setError(null);
 
       try {
+        await ensureWebSession();
         const response = await fetch(
           `/api/file-converter/operations?category=${encodeURIComponent(
             category,
@@ -321,6 +323,7 @@ export default function FileConverter({
     setPhase("uploading");
 
     try {
+      await ensureWebSession();
       const uploadBody = new FormData();
 
       uploadBody.append(
@@ -523,7 +526,7 @@ export default function FileConverter({
           {phase === "creating"
             ? "Preparing the local conversion job…"
             : phase === "uploading"
-              ? "Securely uploading your file to this ConverterHub server…"
+              ? "Securely uploading your file to this AM Converter Tools server…"
               : "Converting locally… This page will update automatically."}
         </div>
       ) : null}
@@ -593,7 +596,7 @@ export default function FileConverter({
 
       <p className="mt-7 text-sm leading-6 text-gray-500">
         Your file is processed by conversion engines installed on this
-        ConverterHub server. Temporary inputs and results are automatically
+        AM Converter Tools server. Temporary inputs and results are automatically
         deleted after one hour.
       </p>
     </section>

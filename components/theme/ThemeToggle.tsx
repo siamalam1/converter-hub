@@ -8,7 +8,7 @@ export default function ThemeToggle() {
   const [theme, setTheme] = useState<Theme>("dark");
 
   useEffect(() => {
-    const savedTheme = window.localStorage.getItem("converterhub-theme");
+    const savedTheme = window.localStorage.getItem("am-converter-tools-theme");
     const nextTheme: Theme = savedTheme === "light" ? "light" : "dark";
     document.documentElement.classList.toggle("dark", nextTheme === "dark");
     document.documentElement.classList.toggle("light", nextTheme === "light");
@@ -23,7 +23,7 @@ export default function ThemeToggle() {
     document.documentElement.classList.toggle("dark", nextTheme === "dark");
     document.documentElement.classList.toggle("light", nextTheme === "light");
     document.documentElement.style.colorScheme = nextTheme;
-    window.localStorage.setItem("converterhub-theme", nextTheme);
+    window.localStorage.setItem("am-converter-tools-theme", nextTheme);
     setTheme(nextTheme);
   };
 

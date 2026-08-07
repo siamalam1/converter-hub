@@ -293,7 +293,7 @@ async function getCompleteAssetCollection(): Promise<AssetCollectionResult> {
       updatedAt:
         providerResult.updatedAt,
       source:
-        `${providerResult.source} + ConverterHub metadata`,
+        `${providerResult.source} + AM Converter Tools metadata`,
       cached:
         cacheResult.cached,
       stale:
@@ -314,7 +314,7 @@ async function getCompleteAssetCollection(): Promise<AssetCollectionResult> {
         updatedAt:
           new Date().toISOString(),
         source:
-          "ConverterHub local fallback",
+          "AM Converter Tools local fallback",
         cached: false,
         stale: true,
       };

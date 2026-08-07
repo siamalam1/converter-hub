@@ -775,7 +775,7 @@ function validateBasicFields(
         `The site username must contain 1–${TWITTER_CARD_USERNAME_MAX_LENGTH} letters, numbers or underscores.`,
 
       suggestion:
-        "Use a value such as @converterhub.",
+        "Use a value such as @amconvertertools.",
     });
   } else if (siteUsername) {
     issues.push({

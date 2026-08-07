@@ -1,7 +1,7 @@
 import OpenGraphImage from "@/app/opengraph-image";
 
 export const alt =
-  "ConverterHub — practical online tools for images, PDFs, text, QR codes, SEO, units, and currencies";
+  "AM Converter Tools — practical online tools for images, PDFs, text, QR codes, SEO, units, and currencies";
 
 export const size = {
   width: 1200,

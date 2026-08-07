@@ -64,7 +64,7 @@ export default function FileConverterPage() {
           <p className="mt-5 max-w-3xl text-lg leading-8 text-blue-50">
             Choose a category and input format. Each format opens a
             focused converter with output options supported by the
-            engines installed on this ConverterHub server.
+            engines installed on this AM Converter Tools server.
           </p>
         </header>
 

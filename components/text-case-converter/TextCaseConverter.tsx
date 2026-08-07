@@ -179,7 +179,7 @@ export default function TextCaseConverter() {
             <p className="mt-4 text-sm leading-7 text-blue-900">
               Enter or paste text, choose a case format, and run the
               conversion. The text is processed locally by the
-              ConverterHub application without requiring an external
+              AM Converter Tools application without requiring an external
               conversion API.
             </p>
           </div>

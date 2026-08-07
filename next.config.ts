@@ -3,6 +3,18 @@ import type { NextConfig } from "next";
 const isProduction =
   process.env.NODE_ENV === "production";
 
+function getConverterServiceUrl(): string | null {
+  const value = process.env.FILE_CONVERTER_SERVICE_URL?.trim();
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "https:" || url.pathname !== "/" || url.search || url.hash) throw new Error();
+    return url.origin;
+  } catch { throw new Error("FILE_CONVERTER_SERVICE_URL must be an HTTPS origin."); }
+}
+
+const converterServiceUrl = getConverterServiceUrl();
+
 const contentSecurityPolicy = [
   "default-src 'self'",
   "base-uri 'self'",
@@ -82,6 +94,12 @@ const nextConfig: NextConfig = {
         headers: securityHeaders,
       },
     ];
+  },
+  async rewrites() {
+    return converterServiceUrl ? [
+      { source: "/api/file-converter", destination: `${converterServiceUrl}/api/file-converter` },
+      { source: "/api/file-converter/:path*", destination: `${converterServiceUrl}/api/file-converter/:path*` },
+    ] : [];
   },
 };
 

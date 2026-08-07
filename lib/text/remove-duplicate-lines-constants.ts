@@ -96,17 +96,17 @@ export const DUPLICATE_LINES_KEEP_OPTIONS: DuplicateLinesKeepOption[] =
     },
   ];
 
-export const REMOVE_DUPLICATE_LINES_SAMPLE_TEXT = `ConverterHub
+export const REMOVE_DUPLICATE_LINES_SAMPLE_TEXT = `AM Converter Tools
 Word Counter
 Remove Duplicate Lines
-ConverterHub
+AM Converter Tools
 Text Tools
 word counter
 Remove Duplicate Lines
 JSON Formatter
 
 Text Tools
-ConverterHub`;
+AM Converter Tools`;
 
 export const DUPLICATE_LINES_OPTION_DESCRIPTIONS =
   {

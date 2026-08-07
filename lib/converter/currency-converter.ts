@@ -454,7 +454,7 @@ async function readJsonResponse(
       {
         code: "INTERNAL_ERROR",
         message:
-          "ConverterHub returned an invalid response.",
+          "AM Converter Tools returned an invalid response.",
         details:
           "The server response could not be read as JSON.",
       },
@@ -790,7 +790,7 @@ export async function convertCurrency(
         {
           code: "INTERNAL_ERROR",
           message:
-            "ConverterHub returned an invalid conversion response.",
+            "AM Converter Tools returned an invalid conversion response.",
           details:
             "The response did not match the expected currency data structure.",
         },
@@ -878,7 +878,7 @@ export async function loadCurrencyAssets(
         {
           code: "INTERNAL_ERROR",
           message:
-            "ConverterHub returned an invalid currency-list response.",
+            "AM Converter Tools returned an invalid currency-list response.",
           details:
             "The response did not match the expected asset data structure.",
         },

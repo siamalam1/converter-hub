@@ -453,10 +453,10 @@ export const TWITTER_CARD_SAMPLE_FORM_DATA: TwitterCardFormData =
         "summary_large_image",
 
       siteUsername:
-        "@converterhub",
+        "@amconvertertools",
 
       creatorUsername:
-        "@converterhub",
+        "@amconvertertools",
 
       title:
         "Create Better Social Previews with Twitter Cards",
@@ -486,35 +486,35 @@ export const TWITTER_CARD_SAMPLE_FORM_DATA: TwitterCardFormData =
 
       iphone: {
         name:
-          "ConverterHub",
+          "AM Converter Tools",
 
         id:
           "123456789",
 
         url:
-          "converterhub://tools/twitter-card-generator",
+          "amconvertertools://tools/twitter-card-generator",
       },
 
       ipad: {
         name:
-          "ConverterHub",
+          "AM Converter Tools",
 
         id:
           "123456789",
 
         url:
-          "converterhub://tools/twitter-card-generator",
+          "amconvertertools://tools/twitter-card-generator",
       },
 
       googlePlay: {
         name:
-          "ConverterHub",
+          "AM Converter Tools",
 
         id:
-          "com.converterhub.app",
+          "com.amconvertertools.app",
 
         url:
-          "converterhub://tools/twitter-card-generator",
+          "amconvertertools://tools/twitter-card-generator",
       },
     },
 
@@ -557,7 +557,7 @@ export const TWITTER_CARD_PRESETS: readonly TwitterCardPreset[] =
             "summary",
 
           siteUsername:
-            "@converterhub",
+            "@amconvertertools",
 
           creatorUsername:
             "",
@@ -659,7 +659,7 @@ export const TWITTER_CARD_PRESETS: readonly TwitterCardPreset[] =
             "summary_large_image",
 
           siteUsername:
-            "@converterhub",
+            "@amconvertertools",
 
           creatorUsername:
             "@editor",
@@ -866,13 +866,13 @@ export const TWITTER_CARD_PRESETS: readonly TwitterCardPreset[] =
             "app",
 
           siteUsername:
-            "@converterhub",
+            "@amconvertertools",
 
           creatorUsername:
             "",
 
           title:
-            "ConverterHub Mobile App",
+            "AM Converter Tools Mobile App",
 
           description:
             "Access practical file, image, text and SEO utilities from your mobile device.",
@@ -898,35 +898,35 @@ export const TWITTER_CARD_PRESETS: readonly TwitterCardPreset[] =
 
           iphone: {
             name:
-              "ConverterHub",
+              "AM Converter Tools",
 
             id:
               "123456789",
 
             url:
-              "converterhub://home",
+              "amconvertertools://home",
           },
 
           ipad: {
             name:
-              "ConverterHub",
+              "AM Converter Tools",
 
             id:
               "123456789",
 
             url:
-              "converterhub://home",
+              "amconvertertools://home",
           },
 
           googlePlay: {
             name:
-              "ConverterHub",
+              "AM Converter Tools",
 
             id:
-              "com.converterhub.app",
+              "com.amconvertertools.app",
 
             url:
-              "converterhub://home",
+              "amconvertertools://home",
           },
         },
 
@@ -968,7 +968,7 @@ export const TWITTER_CARD_PRESETS: readonly TwitterCardPreset[] =
             "player",
 
           siteUsername:
-            "@converterhub",
+            "@amconvertertools",
 
           creatorUsername:
             "@video_creator",

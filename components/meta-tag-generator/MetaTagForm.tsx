@@ -439,7 +439,7 @@ export default function MetaTagForm({
               }
               required
               autoComplete="off"
-              placeholder="Free Online Meta Tag Generator | ConverterHub"
+              placeholder="Free Online Meta Tag Generator | AM Converter Tools"
               aria-describedby="meta-tag-title-description meta-tag-title-status"
               className="mt-3 min-h-12 w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm text-gray-950 outline-none transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500"
             />
@@ -823,7 +823,7 @@ export default function MetaTagForm({
               maxLength={
                 META_TAG_APPLICATION_NAME_MAX_LENGTH
               }
-              placeholder="ConverterHub"
+              placeholder="AM Converter Tools"
               aria-describedby="meta-tag-application-name-description"
               className="mt-3 min-h-11 w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-950 outline-none transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500"
             />
@@ -861,7 +861,7 @@ export default function MetaTagForm({
               maxLength={
                 META_TAG_GENERATOR_MAX_LENGTH
               }
-              placeholder="ConverterHub Meta Tag Generator"
+              placeholder="AM Converter Tools Meta Tag Generator"
               aria-describedby="meta-tag-generator-name-description"
               className="mt-3 min-h-11 w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-950 outline-none transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500"
             />

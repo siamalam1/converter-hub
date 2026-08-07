@@ -50,7 +50,7 @@ export default function TextCaseConverterError({
         </h1>
 
         <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-gray-600 sm:text-base">
-          ConverterHub could not finish rendering the Text Case
+          AM Converter Tools could not finish rendering the Text Case
           Converter. This may be a temporary browser or application
           issue.
         </p>

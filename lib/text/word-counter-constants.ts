@@ -25,7 +25,7 @@ export const WORD_COUNTER_INPUT_PLACEHOLDER =
   "Type or paste your text here, or upload a supported document or image...";
 
 export const WORD_COUNTER_SAMPLE_TEXT =
-  `ConverterHub helps users analyse text quickly and accurately.
+  `AM Converter Tools helps users analyse text quickly and accurately.
 
 This Word Counter measures words, characters, sentences, paragraphs, lines, reading time, speaking time, and keyword density. Users can type text directly or extract text from supported documents and images.`;
 

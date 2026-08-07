@@ -124,7 +124,7 @@ export const SLUG_SAMPLE_INPUTS =
   [
     "How to Create SEO Friendly URLs",
     "The Complete Guide to Image Compression in 2026",
-    "ConverterHub Free Online File and Image Tools",
+    "AM Converter Tools Free Online File and Image Tools",
     "10 Simple Ways to Improve Website Performance",
     "Créer des URL propres et faciles à lire",
   ] as const;

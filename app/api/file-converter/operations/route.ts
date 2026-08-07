@@ -13,10 +13,8 @@ import { getLocalCapability } from "@/lib/file-converter/local-capabilities";
 
 export const runtime = "nodejs";
 
-export function OPTIONS(request: NextRequest) {
-  return createFileConverterPreflightResponse(
-    request,
-  );
+export function OPTIONS() {
+  return createFileConverterPreflightResponse();
 }
 
 export async function GET(

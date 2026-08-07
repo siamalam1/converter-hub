@@ -5,9 +5,9 @@ import CTA from "@/components/CTA";
 import { createPageMetadata } from "@/lib/page-metadata";
 
 export const metadata = createPageMetadata({
-  title: "ConverterHub — Convert, Compress, Organize & Generate",
+  title: "AM Converter Tools — Convert, Compress, Organize & Generate",
   description:
-    "Convert files from one workspace, then quickly access compression, organization, generation, text, data, and API tools.",
+    "Convert files from one workspace, then quickly access compression, organization, generation, text, and data tools.",
   path: "/",
 });
 

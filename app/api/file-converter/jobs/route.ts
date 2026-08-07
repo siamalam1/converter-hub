@@ -16,10 +16,12 @@ import {
 } from "@/lib/file-converter/file-validation";
 import { getLocalCapability } from "@/lib/file-converter/local-capabilities";
 import {
+  canCreateLocalJob,
   createUploadWorkspace,
   removeWorkspace,
   startLocalJob,
 } from "@/lib/file-converter/local-job-store";
+import { validateUploadedContent } from "@/lib/file-converter/content-validation";
 import {
   parseConversionUpload,
   UploadLimitError,
@@ -27,10 +29,8 @@ import {
 
 export const runtime = "nodejs";
 
-export function OPTIONS(request: NextRequest) {
-  return createFileConverterPreflightResponse(
-    request,
-  );
+export function OPTIONS() {
+  return createFileConverterPreflightResponse();
 }
 
 export async function POST(
@@ -96,6 +96,10 @@ export async function POST(
     );
   }
 
+  if (!canCreateLocalJob(authorization.access.principalId)) {
+    return NextResponse.json({ error: "Your conversion queue is full. Wait for an active job to finish." }, { status: 429, headers: responseHeaders });
+  }
+
   const workspace =
     await createUploadWorkspace();
   let jobOwnsWorkspace = false;
@@ -117,6 +121,7 @@ export async function POST(
         filename: upload.filename,
         fileSize: upload.fileSize,
       });
+    await validateUploadedContent(upload.uploadPath, conversion.inputFormat);
     const capability =
       getLocalCapability(
         conversion.category,

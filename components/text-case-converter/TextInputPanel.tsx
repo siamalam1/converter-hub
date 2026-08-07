@@ -33,7 +33,7 @@ const EMPTY_PASTE_STATUS: PasteStatus = {
 };
 
 const SAMPLE_TEXT =
-  "welcome to converterhub. this online tool helps you change text into different formats. try title case, sentence case, camelCase, snake_case, and more!";
+  "welcome to am converter tools. this online tool helps you change text into different formats. try title case, sentence case, camelCase, snake_case, and more!";
 
 function formatCharacterCount(
   value: number,

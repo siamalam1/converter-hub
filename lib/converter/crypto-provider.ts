@@ -728,7 +728,7 @@ function createSameAssetPriceResult(
     change24h: 0,
     changePercentage24h: 0,
     updatedAt: new Date().toISOString(),
-    source: "ConverterHub identity rate",
+    source: "AM Converter Tools identity rate",
   };
 }
 

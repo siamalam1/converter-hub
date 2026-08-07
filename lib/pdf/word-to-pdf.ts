@@ -586,8 +586,8 @@ export async function convertWordToPdf(
       file.name.replace(/\.docx$/i, "") || "Word document",
     );
 
-    pdfDocument.setCreator("ConverterHub");
-    pdfDocument.setProducer("ConverterHub");
+    pdfDocument.setCreator("AM Converter Tools");
+    pdfDocument.setProducer("AM Converter Tools");
     pdfDocument.setCreationDate(new Date());
     pdfDocument.setModificationDate(new Date());
 

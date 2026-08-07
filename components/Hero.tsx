@@ -94,7 +94,7 @@ export default function Hero() {
             Convert files without hunting through pages.
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-slate-300">
-            Upload once. ConverterHub detects the format, loads supported
+            Upload once. AM Converter Tools detects the format, loads supported
             outputs, processes locally, and keeps every important action close.
           </p>
 
@@ -121,7 +121,7 @@ export default function Hero() {
               htmlFor="global-tool-search"
               className="sr-only"
             >
-              Search every ConverterHub tool and format
+              Search every AM Converter Tools tool and format
             </label>
             <input
               id="global-tool-search"

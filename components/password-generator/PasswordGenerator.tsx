@@ -252,7 +252,7 @@ export default function PasswordGenerator() {
             <p className="mt-4 text-sm leading-7 text-blue-900">
               Passwords are generated inside your browser using the
               Web Crypto API. Generated values are not sent to a
-              ConverterHub server.
+              AM Converter Tools server.
             </p>
           </div>
 

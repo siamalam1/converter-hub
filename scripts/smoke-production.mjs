@@ -7,7 +7,7 @@ const baseUrl =
 
 const canonicalOrigin = (
   process.env.SMOKE_CANONICAL_ORIGIN ??
-  "https://converterhub.example"
+  "https://am-converter-tools.example"
 ).replace(/\/$/u, "");
 
 const appRoot = path.resolve("app");
@@ -47,6 +47,8 @@ const fileSystemRoutes = walkPageFiles(appRoot)
 
 const redirectRoutes = new Set([
   "/converter",
+  "/developers",
+  "/developers/api",
   "/image-tools",
   "/image-tools/image-converter",
   "/image-tools/image-cropper",
@@ -70,8 +72,14 @@ const redirectRoutes = new Set([
   "/text-tools/xml-formatter",
 ]);
 
+const privateRoutes = new Set([
+  "/admin",
+  "/admin/mfa",
+  "/sign-in",
+]);
+
 const staticFileSystemRoutes = fileSystemRoutes.filter(
-  (route) => !route.includes("[") && !redirectRoutes.has(route),
+  (route) => !route.includes("[") && !redirectRoutes.has(route) && !privateRoutes.has(route),
 );
 
 const assetChecks = [
@@ -163,7 +171,7 @@ async function checkPage(route) {
 
     if (
       html.includes(
-        "<title>ConverterHub</title>",
+        "<title>AM Converter Tools</title>",
       )
     ) {
       failures.push(

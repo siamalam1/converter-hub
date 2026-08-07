@@ -339,7 +339,7 @@ export default function RateInformation({
 
           <dd className="mt-1 text-xs text-gray-500">
             {cached
-              ? "Served from ConverterHub cache"
+              ? "Served from AM Converter Tools cache"
               : "Retrieved from the market provider"}
           </dd>
         </div>

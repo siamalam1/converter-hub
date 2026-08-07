@@ -315,8 +315,8 @@ export async function convertPdfToPowerPoint(
         ? "LAYOUT_4X3"
         : "LAYOUT_WIDE";
 
-    presentation.author = "ConverterHub";
-    presentation.company = "ConverterHub";
+    presentation.author = "AM Converter Tools";
+    presentation.company = "AM Converter Tools";
     presentation.subject =
       "PowerPoint presentation converted from PDF";
     presentation.title =

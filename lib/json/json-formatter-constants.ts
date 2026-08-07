@@ -112,7 +112,7 @@ export const JSON_INDENTATION_OPTIONS: JsonIndentationOption[] =
   ];
 
 export const JSON_FORMATTER_SAMPLE_JSON = `{
-  "name": "ConverterHub",
+  "name": "AM Converter Tools",
   "description": "A collection of useful browser-based tools.",
   "active": true,
   "version": 1,

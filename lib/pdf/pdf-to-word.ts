@@ -691,7 +691,7 @@ export async function convertPdfToWord(
     });
 
     const wordDocument = new Document({
-      creator: "ConverterHub",
+      creator: "AM Converter Tools",
       title:
         file.name.replace(/\.pdf$/i, "") ||
         "Converted PDF document",

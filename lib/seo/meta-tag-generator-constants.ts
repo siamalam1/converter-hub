@@ -106,7 +106,7 @@ export const DEFAULT_META_TAG_FORM_DATA:
       "",
 
     generator:
-      "ConverterHub Meta Tag Generator",
+      "AM Converter Tools Meta Tag Generator",
 
     referrerPolicy:
       "strict-origin-when-cross-origin",
@@ -779,7 +779,7 @@ export const META_TAG_PRESETS:
 export const META_TAG_SAMPLE_FORM_DATA:
   MetaTagFormData = {
     title:
-      "Free Online Meta Tag Generator | ConverterHub",
+      "Free Online Meta Tag Generator | AM Converter Tools",
 
     description:
       "Generate optimized HTML meta tags, review title and description length, preview Google results and copy production-ready code.",
@@ -788,7 +788,7 @@ export const META_TAG_SAMPLE_FORM_DATA:
       "meta tag generator, SEO meta tags, HTML metadata, search preview, canonical URL",
 
     author:
-      "ConverterHub",
+      "AM Converter Tools",
 
     canonicalUrl:
       "https://example.com/seo-tools/meta-tag-generator",
@@ -806,10 +806,10 @@ export const META_TAG_SAMPLE_FORM_DATA:
       "#2563eb",
 
     applicationName:
-      "ConverterHub",
+      "AM Converter Tools",
 
     generator:
-      "ConverterHub Meta Tag Generator",
+      "AM Converter Tools Meta Tag Generator",
 
     referrerPolicy:
       "strict-origin-when-cross-origin",

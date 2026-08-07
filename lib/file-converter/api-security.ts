@@ -59,22 +59,19 @@ export function checkFileConverterRateLimit(
       headers: Record<string, string>;
     } {
   const { action, ...limits } = policy;
-  const externalLimit =
-    access?.requestsPerMinute;
+  const accessLimit = access?.requestsPerMinute;
   const result =
     consumeInMemoryRateLimit(request, {
       namespace: `file-converter:${action}`,
       ...limits,
-      clientLimit: externalLimit
+      clientLimit: accessLimit
         ? Math.min(
             limits.clientLimit,
-            externalLimit,
+            accessLimit,
           )
         : limits.clientLimit,
       clientIdentifier:
-        access?.kind === "api-key"
-          ? access.principalId
-          : undefined,
+        access?.principalId,
     });
 
   return {

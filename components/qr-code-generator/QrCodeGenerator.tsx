@@ -53,7 +53,7 @@ function getCorrectionLabel(
 export default function QrCodeGenerator() {
   const [content, setContent] = useState("");
   const [fileName, setFileName] = useState(
-    "converterhub-qr-code",
+    "am-converter-tools-qr-code",
   );
 
   const [size, setSize] = useState(512);
@@ -175,7 +175,7 @@ export default function QrCodeGenerator() {
 
   const handleClear = () => {
     setContent("");
-    setFileName("converterhub-qr-code");
+    setFileName("am-converter-tools-qr-code");
     setGenerationResult(null);
     setError("");
   };
@@ -262,7 +262,7 @@ export default function QrCodeGenerator() {
                 onChange={handleFileNameChange}
                 disabled={isGenerating}
                 maxLength={100}
-                placeholder="converterhub-qr-code"
+                placeholder="am-converter-tools-qr-code"
                 className="min-h-11 min-w-0 flex-1 border-0 bg-transparent px-4 py-2 text-sm text-gray-900 outline-none disabled:cursor-not-allowed disabled:bg-gray-100"
               />
 

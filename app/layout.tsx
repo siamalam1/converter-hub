@@ -17,10 +17,11 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   metadataBase: getSiteUrl(),
-  title: "ConverterHub",
+  title: "AM Converter Tools",
   description: "All-in-One Online Tools Platform",
-  applicationName: "ConverterHub",
+  applicationName: "AM Converter Tools",
   manifest: "/manifest.webmanifest",
+  verification: process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : undefined,
 };
 
 export default function RootLayout({

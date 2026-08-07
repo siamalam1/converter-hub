@@ -6,14 +6,11 @@ export default function Footer() {
       <div className="mx-auto grid max-w-7xl gap-10 px-6 py-12 md:grid-cols-[1fr_auto]">
         <div>
           <h2 className="text-2xl font-black">
-            Converter
-            <span className="text-blue-400">
-              Hub
-            </span>
+            AM Converter <span className="text-blue-400">Tools</span>
           </h2>
           <p className="mt-3 max-w-md leading-7 text-slate-400">
             One organized workspace for conversion, compression,
-            generation, file organization, text, data, and API workflows.
+            generation, file organization, text, and data workflows.
           </p>
         </div>
 
@@ -36,14 +33,12 @@ export default function Footer() {
           <Link href="/text-tools">
             Text &amp; Data
           </Link>
-          <Link href="/developers">
-            API
-          </Link>
+          <Link href="/privacy">Privacy</Link>
         </nav>
       </div>
 
       <div className="border-t border-slate-800 py-6 text-center text-sm text-slate-500">
-        © {new Date().getFullYear()} ConverterHub. All rights reserved.
+        © {new Date().getFullYear()} AM Converter Tools. All rights reserved.
       </div>
     </footer>
   );

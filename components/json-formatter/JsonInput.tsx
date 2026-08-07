@@ -304,7 +304,7 @@ export default function JsonInput({
   onTextChange,
   disabled = false,
   placeholder =
-    'Enter or paste JSON, for example {"name":"ConverterHub"}',
+    'Enter or paste JSON, for example {"name":"AM Converter Tools"}',
 }: JsonInputProps) {
   const textareaId = useId();
   const helpId = useId();

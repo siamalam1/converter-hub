@@ -94,7 +94,7 @@ function getExampleValue(format: BarcodeFormat): string {
 export default function BarcodeGenerator() {
   const [value, setValue] = useState("");
   const [fileName, setFileName] = useState(
-    "converterhub-barcode",
+    "am-converter-tools-barcode",
   );
 
   const [format, setFormat] =
@@ -235,7 +235,7 @@ export default function BarcodeGenerator() {
 
   const handleClear = () => {
     setValue("");
-    setFileName("converterhub-barcode");
+    setFileName("am-converter-tools-barcode");
     setGenerationResult(null);
     setError("");
   };
@@ -324,7 +324,7 @@ export default function BarcodeGenerator() {
                 onChange={handleFileNameChange}
                 disabled={isGenerating}
                 maxLength={100}
-                placeholder="converterhub-barcode"
+                placeholder="am-converter-tools-barcode"
                 className="min-h-11 min-w-0 flex-1 border-0 bg-transparent px-4 py-2 text-sm text-gray-900 outline-none disabled:cursor-not-allowed disabled:bg-gray-100"
               />
 

@@ -22,7 +22,7 @@ export default function CTA() {
             href="/developers/api"
             className="rounded-xl border border-white/30 px-7 py-3.5 font-bold text-white hover:bg-white/10"
           >
-            Test ConverterHub API
+            Explore AM Converter Tools
           </Link>
         </div>
       </div>

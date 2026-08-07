@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     title: "Currency Converter - Fiat and Crypto Exchange Rates",
     description:
       "Convert supported fiat currencies and cryptocurrencies with current provider-supplied market rates.",
-    siteName: "ConverterHub",
+    siteName: "AM Converter Tools",
   },
   twitter: {
     card: "summary",
@@ -67,7 +67,7 @@ const FEATURES = [
   {
     title: "Stale-data protection",
     description:
-      "ConverterHub can display the most recent successful cached result when a market provider is temporarily unavailable.",
+      "AM Converter Tools can display the most recent successful cached result when a market provider is temporarily unavailable.",
     icon: "🛡️",
   },
   {
@@ -82,7 +82,7 @@ const FAQ_ITEMS = [
   {
     question: "How current are the displayed exchange rates?",
     answer:
-      "ConverterHub displays the latest rate returned by its configured market-data provider. The exact provider update time is shown beside each successful conversion.",
+      "AM Converter Tools displays the latest rate returned by its configured market-data provider. The exact provider update time is shown beside each successful conversion.",
   },
   {
     question: "Can I convert cryptocurrencies?",
@@ -92,12 +92,12 @@ const FAQ_ITEMS = [
   {
     question: "Why can a bank or exchange show a different amount?",
     answer:
-      "Banks, card issuers, wallets, exchanges, and payment services may include spreads, commissions, service charges, or transaction fees. ConverterHub displays indicative provider-supplied market rates.",
+      "Banks, card issuers, wallets, exchanges, and payment services may include spreads, commissions, service charges, or transaction fees. AM Converter Tools displays indicative provider-supplied market rates.",
   },
   {
     question: "What does stale market data mean?",
     answer:
-      "Stale data means the latest provider request was unsuccessful and ConverterHub returned a previously successful cached rate. A warning appears whenever stale data is used.",
+      "Stale data means the latest provider request was unsuccessful and AM Converter Tools returned a previously successful cached rate. A warning appears whenever stale data is used.",
   },
   {
     question: "Are precious-metal conversions available?",
@@ -109,7 +109,7 @@ const FAQ_ITEMS = [
 const webApplicationStructuredData = {
   "@context": "https://schema.org",
   "@type": "WebApplication",
-  name: "ConverterHub Currency Converter",
+  name: "AM Converter Tools Currency Converter",
   applicationCategory: "FinanceApplication",
   operatingSystem: "Any",
   description:
@@ -267,7 +267,7 @@ export default function CurrencyConverterPage() {
             </h2>
 
             <p className="mt-4 text-base leading-7 text-gray-600">
-              ConverterHub shows the market-rate source, update time,
+              AM Converter Tools shows the market-rate source, update time,
               cache status, and available comparison data alongside
               each successful conversion.
             </p>

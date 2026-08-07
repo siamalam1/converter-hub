@@ -259,7 +259,7 @@ export default function TwitterCardBasicFields({
               autoCapitalize="none"
               autoCorrect="off"
               spellCheck={false}
-              placeholder="@converterhub"
+              placeholder="@amconvertertools"
               aria-describedby="twitter-site-username-description"
               className="mt-2 min-h-12 w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm text-gray-950 outline-none transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500"
             />

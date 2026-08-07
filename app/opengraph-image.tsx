@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const alt =
-  "ConverterHub — practical online tools for images, PDFs, text, QR codes, SEO, units, and currencies";
+  "AM Converter Tools — practical online tools for images, PDFs, text, QR codes, SEO, units, and currencies";
 
 export const size = {
   width: 1200,
@@ -58,7 +58,7 @@ export default function OpenGraphImage() {
               marginTop: "28px",
             }}
           >
-            ConverterHub
+            AM Converter Tools
           </div>
 
           <div
